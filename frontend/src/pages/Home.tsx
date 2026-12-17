@@ -1,8 +1,26 @@
+import "../styles/home.css";
+import heroPorsche from "../assets/images/hero-porsche.png";
+
 function Home() {
   return (
     <main>
-      <h1>THE CLEAN SECTOR</h1>
-      <p>KEEP IT CLEAN.</p>
+      <section className="hero">
+        <img
+          src={heroPorsche}
+          alt="The Clean Sector Porsche 911 GT3 R"
+          className="hero-image"
+        />
+
+        <div className="hero-overlay"></div>
+
+        <div className="hero-content">
+          <span className="hero-label">INDEPENDENT SIM RACING TEAM</span>
+
+          <h1>THE CLEAN SECTOR</h1>
+
+          <p>KEEP IT CLEAN.</p>
+        </div>
+      </section>
     </main>
   );
 }

@@ -2,16 +2,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 5%;
+  height: 90px;
+  padding: 0 5%;
   background-color: #0a0a0a;
   border-bottom: 1px solid #292929;
 }
 
 .navbar-logo {
-  font-size: 32px;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: -2px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 140px;
+}
+
+.navbar-logo img {
+  display: block;
+  width: 140px;
+  max-width: 140px;
+  height: 70px;
+  object-fit: contain;
 }
 
 .navbar-links {
@@ -34,6 +43,8 @@
 }
 
 .driver-login {
+  flex-shrink: 0;
+  white-space: nowrap;
   background: transparent;
   color: #ffffff;
   border: 1px solid #555555;

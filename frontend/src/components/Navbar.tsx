@@ -1,9 +1,11 @@
 import "../styles/navbar.css";
+import tcsLogo from "../assets/logos/The Clean Sector Racing Logo-1.png";
+
 function Navbar() {
   return (
     <header className="navbar">
       <a href="/" className="navbar-logo">
-        TCS
+        <img src={tcsLogo} alt="The Clean Sector" />
       </a>
 
       <nav className="navbar-links">
