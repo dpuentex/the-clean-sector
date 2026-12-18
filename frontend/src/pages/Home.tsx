@@ -1,5 +1,6 @@
 import "../styles/home.css";
 import heroPorsche from "../assets/images/hero-porsche.png";
+import About from "../components/About";
 
 function Home() {
   return (
@@ -21,6 +22,8 @@ function Home() {
           <p>KEEP IT CLEAN.</p>
         </div>
       </section>
+
+      <About />
     </main>
   );
 }

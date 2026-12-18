@@ -1,0 +1,125 @@
+/* About Section */
+
+.about {
+  background-color: #0a0a0a;
+  padding: 100px 8%;
+}
+
+/* Section Label */
+
+.about-label {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #a1a1aa;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  margin-bottom: 40px;
+}
+
+.about-line {
+  width: 35px;
+  height: 2px;
+  background-color: #ffffff;
+}
+
+/* Main Layout */
+
+.about-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 80px;
+  padding-bottom: 60px;
+}
+
+/* Heading */
+
+.about-heading h2 {
+  font-size: clamp(36px, 4vw, 68px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.about-heading h2 span {
+  display: block;
+  color: #777777;
+  margin-top: 8px;
+}
+
+/* Description */
+
+.about-description {
+  max-width: 550px;
+}
+
+.about-description p {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #a1a1aa;
+  margin-bottom: 25px;
+}
+
+.about-description .about-motto {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 4px;
+  margin-bottom: 0;
+}
+
+/* Team Statistics */
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #292929;
+  padding-top: 40px;
+  gap: 30px;
+}
+
+.about-stat h3 {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.about-stat span {
+  color: #a1a1aa;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+  .about {
+    padding: 60px 6%;
+  }
+
+  .about-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-bottom: 40px;
+  }
+
+  .about-description p {
+    font-size: 15px;
+  }
+
+  .about-stats {
+    gap: 20px;
+  }
+
+  .about-stat h3 {
+    font-size: 36px;
+  }
+
+  .about-stat span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}
