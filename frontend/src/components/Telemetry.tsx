@@ -4,12 +4,12 @@ import type { ChangeEvent } from "react";
 import { readIBTMetadata } from "../lib/telemetry/ibtReader";
 
 import type { IBTMetadata } from "../lib/telemetry/ibtReader";
-
+import LapAnalysis from "./LapAnalysis";
 import "../styles/telemetry.css";
 
 function Telemetry() {
   const [metadata, setMetadata] = useState<IBTMetadata | null>(null);
-
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,10 +21,13 @@ function Telemetry() {
     setLoading(true);
     setError("");
     setMetadata(null);
+    setSelectedFile(null);
 
     try {
       const result = await readIBTMetadata(file);
+
       setMetadata(result);
+      setSelectedFile(file);
     } catch (error) {
       setError(
         error instanceof Error
@@ -33,6 +36,7 @@ function Telemetry() {
       );
     } finally {
       setLoading(false);
+      event.target.value = "";
     }
   }
 
@@ -89,7 +93,12 @@ function Telemetry() {
           </p>
         )}
       </div>
-
+      {selectedFile && (
+        <LapAnalysis
+          key={`${selectedFile.name}-${selectedFile.lastModified}`}
+          file={selectedFile}
+        />
+      )}
       {metadata && (
         <>
           <section className="telemetry-results">

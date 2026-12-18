@@ -4,12 +4,14 @@ import { Link, Navigate } from "react-router";
 
 import { supabase } from "../lib/supabase";
 import { useTeamMember } from "../lib/useTeamMember";
+
 import DashboardOverview from "../components/DashboardOverview";
+import Telemetry from "../components/Telemetry";
+import SessionHistory from "../components/SessionHistory";
 
 import tcsLogo from "../assets/logos/The Clean Sector Racing Logo-1.png";
 
 import "../styles/dashboard.css";
-import Telemetry from "../components/Telemetry";
 
 const navigation = [
   "Overview",
@@ -141,6 +143,8 @@ function Dashboard() {
             <DashboardOverview key={member.id} onNavigate={setActivePage} />
           ) : activePage === "Telemetry" ? (
             <Telemetry />
+          ) : activePage === "Team Data" ? (
+            <SessionHistory />
           ) : (
             <section className="dashboard-empty">
               <h2>{activePage}</h2>
