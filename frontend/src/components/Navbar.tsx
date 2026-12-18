@@ -1,21 +1,24 @@
+import { Link } from "react-router";
 import "../styles/navbar.css";
 import tcsLogo from "../assets/logos/The Clean Sector Racing Logo-1.png";
 
 function Navbar() {
   return (
     <header className="navbar">
-      <a href="/" className="navbar-logo">
+      <Link to="/" className="navbar-logo">
         <img src={tcsLogo} alt="The Clean Sector" />
-      </a>
+      </Link>
 
       <nav className="navbar-links">
-        <a href="/">Home</a>
+        <Link to="/">Home</Link>
         <a href="#team">Team</a>
         <a href="#racing">Racing</a>
         <a href="#media">Media</a>
       </nav>
 
-      <button className="driver-login">Driver Login</button>
+      <Link to="/login" className="driver-login">
+        Driver Login
+      </Link>
     </header>
   );
 }
