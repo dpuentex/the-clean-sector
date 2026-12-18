@@ -1,0 +1,109 @@
+/* Footer */
+
+.footer {
+  background-color: #080808;
+  padding: 70px 8% 30px;
+  border-top: 1px solid #292929;
+}
+
+/* Footer Layout */
+
+.footer-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 60px;
+  padding-bottom: 60px;
+}
+
+/* Team Branding */
+
+.footer-logo {
+  display: block;
+  width: 170px;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 22px;
+}
+
+.footer-motto {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+}
+
+.footer-description {
+  color: #a1a1aa;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Navigation and Social Links */
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.footer-links h3 {
+  color: #ffffff;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.footer-links a {
+  color: #a1a1aa;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+}
+
+/* Disclaimer and Copyright */
+
+.footer-bottom {
+  border-top: 1px solid #292929;
+  padding-top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.footer-disclaimer {
+  max-width: 750px;
+  font-size: 11px;
+  color: #888888;
+  line-height: 1.8;
+}
+
+.footer-copyright {
+  font-size: 11px;
+  color: #888888;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 768px) {
+  .footer {
+    padding: 50px 6% 25px;
+  }
+
+  .footer-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 35px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-logo {
+    width: 150px;
+  }
+}

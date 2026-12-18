@@ -1,0 +1,218 @@
+/* Race Results Section */
+
+.race-results {
+  background-color: #0a0a0a;
+  padding: 100px 8%;
+  border-top: 1px solid #292929;
+}
+
+/* Section Heading */
+
+.results-header {
+  margin-bottom: 45px;
+}
+
+.results-header h2 {
+  font-size: clamp(36px, 4vw, 68px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 15px;
+}
+
+.results-header p {
+  color: #a1a1aa;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Result Cards */
+
+.results-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 25px;
+}
+
+.result-card {
+  background-color: #141414;
+  border: 1px solid #292929;
+  overflow: hidden;
+}
+
+/* Race Image */
+
+.result-image-container {
+  position: relative;
+  width: 100%;
+}
+
+.result-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.result-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 70%, #141414 100%);
+  pointer-events: none;
+}
+
+/* Race Content */
+
+.result-content {
+  padding: 35px;
+}
+
+.result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 35px;
+}
+
+.result-date,
+.result-status {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.result-date {
+  color: #a1a1aa;
+}
+
+.result-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #22c55e;
+}
+
+.result-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #22c55e;
+}
+
+/* Main Result */
+
+.result-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 35px;
+}
+
+.result-information h3 {
+  font-size: clamp(26px, 3vw, 48px);
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.result-information p {
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result-position {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.result-position strong {
+  font-size: clamp(56px, 7vw, 110px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.result-position span {
+  margin-top: 10px;
+  color: #a1a1aa;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+/* Race Statistics */
+
+.result-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  padding: 25px 0;
+  border-top: 1px solid #333333;
+  border-bottom: 1px solid #333333;
+}
+
+.result-details span {
+  display: block;
+  color: #a1a1aa;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.result-details h4 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.result-description {
+  margin-top: 25px;
+  color: #a1a1aa;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.result-image-caption {
+  margin-top: 15px;
+  color: #a1a1aa;
+  font-size: 10px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+  .race-results {
+    padding: 60px 6%;
+  }
+
+  .result-content {
+    padding: 22px;
+  }
+
+  .result-main {
+    gap: 15px;
+  }
+
+  .result-information p {
+    font-size: 13px;
+  }
+
+  .result-position strong {
+    font-size: 48px;
+  }
+
+  .result-details {
+    gap: 12px;
+  }
+
+  .result-details h4 {
+    font-size: 15px;
+  }
+
+  .result-details span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}

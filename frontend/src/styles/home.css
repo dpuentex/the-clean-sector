@@ -1,46 +1,48 @@
+/* Hero Section */
+
 .hero {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  min-height: calc(100vh - 90px);
-  overflow: hidden;
   background-color: #0a0a0a;
+  overflow: hidden;
 }
 
 /* Porsche Image */
 
 .hero-image {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: 0;
+  height: auto;
+  object-fit: contain;
 }
 
-/* Cinematic Overlay */
+/* Cinematic Gradient */
 
 .hero-overlay {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  z-index: 1;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.55) 0%,
-    transparent 40%,
+    rgba(0, 0, 0, 0.45) 0%,
+    transparent 30%,
     transparent 75%,
     #0a0a0a 100%
   );
-  z-index: 1;
   pointer-events: none;
 }
 
-/* Text Content */
+/* Hero Text */
 
 .hero-content {
+  grid-area: 1 / 1;
   position: relative;
+  align-self: start;
   z-index: 2;
   text-align: center;
-  padding: 50px 20px;
+  padding: clamp(20px, 3vw, 50px) 20px;
 }
 
 .hero-label {
@@ -51,7 +53,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(32px, 4.5vw, 76px);
+  font-size: clamp(32px, 4vw, 76px);
   font-weight: 700;
   letter-spacing: 3px;
   margin: 16px 0;
@@ -65,15 +67,35 @@
   color: #e5e5e5;
 }
 
-/* Mobile */
+/* Smaller Desktop and Tablet */
 
-@media (max-width: 768px) {
-  .hero {
-    min-height: 75vh;
+@media (max-width: 1200px) {
+  .hero-content {
+    grid-area: 1 / 1;
+    padding: 35px 20px 20px;
   }
 
   .hero-image {
-    object-fit: contain;
+    grid-area: 2 / 1;
+  }
+
+  .hero-overlay {
+    grid-area: 2 / 1;
+    background: linear-gradient(
+      to bottom,
+      #0a0a0a 0%,
+      transparent 18%,
+      transparent 75%,
+      #0a0a0a 100%
+    );
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .hero-content {
+    padding: 30px 15px 15px;
   }
 
   .hero-label {
@@ -82,12 +104,13 @@
   }
 
   .hero h1 {
-    font-size: 36px;
+    font-size: clamp(26px, 5vw, 36px);
     letter-spacing: 1px;
+    margin: 12px 0;
   }
 
   .hero p {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 4px;
   }
 }

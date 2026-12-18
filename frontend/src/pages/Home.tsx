@@ -1,6 +1,9 @@
 import "../styles/home.css";
 import heroPorsche from "../assets/images/hero-porsche.png";
 import About from "../components/About";
+import UpcomingRace from "../components/UpcomingRace";
+import Drivers from "../components/Drivers";
+import RaceResults from "../components/RaceResults";
 
 function Home() {
   return (
@@ -24,6 +27,12 @@ function Home() {
       </section>
 
       <About />
+
+      <UpcomingRace />
+
+      <Drivers />
+
+      <RaceResults />
     </main>
   );
 }
