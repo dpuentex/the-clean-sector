@@ -1,0 +1,180 @@
+/* ==============================
+   TCS TELEMETRY
+================================= */
+
+.telemetry {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.telemetry-upload,
+.telemetry-results,
+.telemetry-channels {
+  padding: 30px;
+  background: #141414;
+  border: 1px solid #292929;
+}
+
+.telemetry h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.telemetry-upload p {
+  color: #929292;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.telemetry-file-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  margin: 15px 0;
+  background: #ffffff;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.telemetry-file-label:hover {
+  background: #cccccc;
+}
+
+.telemetry-file-label:focus-within {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.telemetry-file-label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.telemetry-file-label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.telemetry-upload .telemetry-privacy {
+  font-size: 12px;
+  color: #777777;
+}
+
+.telemetry-status {
+  color: #65c78b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.telemetry-file-header h2 {
+  margin-top: 12px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.telemetry-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.telemetry-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #101010;
+  border: 1px solid #292929;
+  min-width: 0;
+}
+
+.telemetry-stats span {
+  color: #929292;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.telemetry-stats strong {
+  font-size: 24px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.telemetry-channel-list {
+  margin-top: 20px;
+}
+
+.telemetry-channel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #292929;
+  font-size: 13px;
+}
+
+.telemetry-channel:last-child {
+  border-bottom: none;
+}
+
+.channel-available {
+  color: #65c78b;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.channel-missing {
+  color: #e0b96d;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.telemetry .telemetry-error {
+  padding: 14px;
+  color: #ff7777;
+  background: rgba(255, 70, 70, 0.08);
+  border: 1px solid rgba(255, 70, 70, 0.2);
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .telemetry-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .telemetry-upload,
+  .telemetry-results,
+  .telemetry-channels {
+    padding: 20px;
+  }
+
+  .telemetry-file-label {
+    width: 100%;
+  }
+
+  .telemetry-stats > div {
+    padding: 14px;
+  }
+
+  .telemetry-stats strong {
+    font-size: 18px;
+  }
+}

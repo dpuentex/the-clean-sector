@@ -1,0 +1,764 @@
+/* ==============================
+   THE CLEAN SECTOR — PIT WALL
+================================= */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: #0c0c0c;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.dashboard *,
+.dashboard *::before,
+.dashboard *::after {
+  box-sizing: border-box;
+}
+
+.dashboard-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #0c0c0c;
+  color: #ffffff;
+}
+
+/* ==============================
+   SIDEBAR
+================================= */
+
+.dashboard-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #111111;
+  border-right: 1px solid #252525;
+  overflow-y: auto;
+}
+
+.dashboard-logo {
+  display: block;
+  padding: 10px 12px 32px;
+}
+
+.dashboard-logo img {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+}
+
+.dashboard-sidebar-label {
+  padding: 0 12px 15px;
+  color: #737373;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+/* SIDEBAR NAVIGATION */
+
+.dashboard-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dashboard-nav button {
+  width: 100%;
+  padding: 15px 12px;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #999999;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dashboard-nav button:hover {
+  background: #1b1b1b;
+  color: #ffffff;
+}
+
+.dashboard-nav button.active {
+  background: #202020;
+  border-left-color: #ffffff;
+  color: #ffffff;
+}
+
+/* SIDEBAR FOOTER */
+
+.dashboard-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: auto;
+  padding: 20px 12px 0;
+  border-top: 1px solid #292929;
+}
+
+.dashboard-sidebar-bottom a,
+.dashboard-sidebar-bottom button {
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #888888;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.dashboard-sidebar-bottom a:hover,
+.dashboard-sidebar-bottom button:hover {
+  color: #ffffff;
+}
+
+.dashboard-sidebar-bottom p {
+  color: #ff7777;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   MAIN WORKSPACE
+================================= */
+
+.dashboard-main {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-topbar {
+  width: 100%;
+  min-height: 68px;
+  padding: 16px 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #111111;
+  border-bottom: 1px solid #252525;
+}
+
+.dashboard-topbar > span {
+  color: #888888;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.dashboard-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #b0b0b0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-online {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #65c78b;
+}
+
+/* MAIN CONTENT */
+
+.dashboard-content {
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  padding: 40px;
+  margin: 0 auto;
+}
+
+.dashboard-page-heading {
+  margin-bottom: 32px;
+}
+
+.dashboard-page-heading h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+}
+
+.dashboard-page-heading p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #929292;
+}
+
+/* ==============================
+   UPCOMING RACE
+================================= */
+
+.dashboard-race-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 300px;
+  aspect-ratio: 2.8 / 1;
+  background: #171717;
+  border: 1px solid #292929;
+  overflow: hidden;
+}
+
+.dashboard-race-card img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.dashboard-race-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.9),
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.1)
+  );
+}
+
+.dashboard-race-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 300px;
+  height: 100%;
+  padding: 32px;
+}
+
+.dashboard-race-info span {
+  color: #bcbcbc;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.dashboard-race-info h2 {
+  max-width: 480px;
+  margin: 15px 0;
+  font-size: clamp(28px, 3.5vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.dashboard-race-info p {
+  margin: 0;
+  color: #c0c0c0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   STATISTICS
+================================= */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  gap: 15px;
+  margin-top: 24px;
+}
+
+.dashboard-stat {
+  min-width: 0;
+  padding: 24px;
+  background: #141414;
+  border: 1px solid #292929;
+}
+
+.dashboard-stat span {
+  display: block;
+  min-height: 24px;
+  color: #929292;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
+}
+
+.dashboard-stat h2 {
+  margin: 8px 0 0;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* ==============================
+   TEAM OPERATIONS
+================================= */
+
+.dashboard-tools {
+  min-width: 0;
+  margin-top: 42px;
+}
+
+.dashboard-tools > h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dashboard-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.dashboard-tools-grid button {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid #292929;
+  border-radius: 0;
+  background: #141414;
+  color: #ffffff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dashboard-tools-grid button:hover {
+  background: #1b1b1b;
+  border-color: #666666;
+}
+
+.dashboard-tools-grid h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.dashboard-tools-grid p {
+  margin: 0;
+  color: #929292;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ==============================
+   DEVELOPMENT SECTIONS
+================================= */
+
+.dashboard-empty {
+  padding: 40px;
+  background: #141414;
+  border: 1px solid #292929;
+}
+
+.dashboard-empty h2 {
+  margin: 0 0 15px;
+}
+
+.dashboard-empty p {
+  color: #929292;
+  line-height: 1.6;
+}
+
+.dashboard-empty button {
+  margin-top: 20px;
+  padding: 12px 18px;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  color: #111111;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dashboard-empty button:hover {
+  background: #cccccc;
+  border-color: #cccccc;
+}
+
+/* ==============================
+   ACCESSIBILITY
+================================= */
+
+.dashboard button:focus-visible,
+.dashboard a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.dashboard-nav button:focus-visible {
+  outline: 2px solid #888888;
+  outline-offset: -3px;
+}
+
+/* ==============================
+   MEDIUM SCREENS
+================================= */
+
+@media (max-width: 1200px) {
+  .dashboard {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .dashboard-sidebar {
+    padding: 24px 12px;
+  }
+
+  .dashboard-content {
+    padding: 26px;
+  }
+
+  .dashboard-topbar {
+    padding: 15px 26px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-race-card {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+
+  .dashboard-race-card img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .dashboard-race-overlay {
+    display: none;
+  }
+
+  .dashboard-race-info {
+    min-height: 0;
+    height: auto;
+    padding: 22px;
+    background: #141414;
+  }
+
+  .dashboard-race-info h2 {
+    max-width: none;
+    font-size: 30px;
+  }
+}
+
+/* ==============================
+   MOBILE SCREENS
+================================= */
+
+@media (max-width: 760px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-sidebar {
+    position: static;
+    height: auto;
+    padding: 16px 20px;
+    border-right: none;
+    border-bottom: 1px solid #292929;
+    overflow-y: visible;
+  }
+
+  .dashboard-logo {
+    padding: 0 0 16px;
+  }
+
+  .dashboard-logo img {
+    width: 110px;
+  }
+
+  .dashboard-sidebar-label {
+    padding: 0 0 12px;
+  }
+
+  .dashboard-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .dashboard-nav button {
+    width: 100%;
+    padding: 12px 6px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .dashboard-sidebar-bottom {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 14px 0 0;
+  }
+
+  .dashboard-topbar {
+    min-height: 50px;
+    padding: 12px 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dashboard-topbar > span {
+    font-size: 9px;
+  }
+
+  .dashboard-account {
+    font-size: 11px;
+  }
+
+  .dashboard-content {
+    padding: 24px 16px 40px;
+  }
+
+  .dashboard-page-heading {
+    margin-bottom: 24px;
+  }
+
+  .dashboard-page-heading h1 {
+    font-size: 32px;
+  }
+
+  .dashboard-page-heading p {
+    font-size: 13px;
+  }
+
+  .dashboard-race-info {
+    padding: 20px;
+  }
+
+  .dashboard-race-info h2 {
+    font-size: clamp(22px, 5vw, 30px);
+    margin: 12px 0;
+  }
+
+  .dashboard-race-info p {
+    font-size: 13px;
+  }
+
+  .dashboard-stats {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .dashboard-stat {
+    padding: 16px;
+  }
+
+  .dashboard-stat span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .dashboard-stat h2 {
+    font-size: 30px;
+  }
+
+  .dashboard-tools {
+    margin-top: 32px;
+  }
+
+  .dashboard-tools > h2 {
+    font-size: 18px;
+  }
+
+  .dashboard-tools-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dashboard-tools-grid button {
+    padding: 20px;
+  }
+
+  .dashboard-empty {
+    padding: 24px;
+  }
+}
+
+/* ==============================
+   EXTRA SMALL SCREENS
+================================= */
+
+@media (max-width: 360px) {
+  .dashboard-sidebar {
+    padding: 14px;
+  }
+
+  .dashboard-content {
+    padding: 20px 12px 32px;
+  }
+
+  .dashboard-nav {
+    gap: 4px;
+  }
+
+  .dashboard-nav button {
+    padding: 10px 4px;
+    font-size: 10px;
+  }
+
+  .dashboard-page-heading h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-stat {
+    padding: 14px;
+  }
+
+  .dashboard-stat h2 {
+    font-size: 26px;
+  }
+}
+
+/* ==============================
+   REDUCED MOTION
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard * {
+    transition: none;
+  }
+}
+/* ==============================
+   TEAM MEMBER ROLES
+================================= */
+
+.dashboard-role {
+  padding: 5px 8px;
+  border: 1px solid #383838;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.role-admin {
+  color: #e0b96d;
+  background: rgba(224, 185, 109, 0.08);
+  border-color: rgba(224, 185, 109, 0.3);
+}
+
+.role-driver {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.role-crew {
+  color: #8cb5e0;
+  background: rgba(140, 181, 224, 0.08);
+  border-color: rgba(140, 181, 224, 0.3);
+}
+
+@media (max-width: 760px) {
+  .dashboard-account {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dashboard-role {
+    font-size: 8px;
+  }
+}
+
+/* ==============================
+   PREVIOUS RACE RESULT
+================================= */
+
+.dashboard-last-race {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-width: 0;
+  margin-top: 30px;
+  background: #141414;
+  border: 1px solid #292929;
+  overflow: hidden;
+}
+
+.dashboard-last-race img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+.dashboard-last-race-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 30px;
+}
+
+.dashboard-last-race-info span {
+  color: #929292;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.dashboard-last-race-info h2 {
+  margin: 14px 0;
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.dashboard-last-race-info p {
+  margin: 0;
+  color: #a0a0a0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dashboard-last-race-info strong {
+  margin-top: 20px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-last-race {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-last-race img {
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+
+  .dashboard-last-race-info {
+    padding: 24px;
+  }
+}

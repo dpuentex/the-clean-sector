@@ -1,12 +1,36 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
+
 import { supabase } from "../lib/supabase";
+import { useTeamMember } from "../lib/useTeamMember";
+import DashboardOverview from "../components/DashboardOverview";
+
+import tcsLogo from "../assets/logos/The Clean Sector Racing Logo-1.png";
+
+import "../styles/dashboard.css";
+import Telemetry from "../components/Telemetry";
+
+const navigation = [
+  "Overview",
+  "Telemetry",
+  "Race Strategy",
+  "Setups",
+  "Team Data",
+  "Team Members",
+];
 
 function Dashboard() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activePage, setActivePage] = useState("Overview");
+
+  const {
+    member,
+    loading: profileLoading,
+    error: profileError,
+  } = useTeamMember(session?.user.id);
 
   useEffect(() => {
     const {
@@ -29,24 +53,106 @@ function Dashboard() {
     }
   }
 
-  if (loading) {
-    return <p>Loading Pit Wall...</p>;
+  if (loading || profileLoading) {
+    return <main className="dashboard-loading">Loading Pit Wall...</main>;
   }
 
   if (!session) {
     return <Navigate to="/login" replace />;
   }
 
+  if (!member || profileError) {
+    return (
+      <main className="dashboard-loading">
+        <div className="dashboard-empty">
+          <h2>Access Unavailable.</h2>
+
+          <p>
+            {profileError ||
+              "Your account has not been assigned a team profile."}
+          </p>
+
+          <button onClick={handleLogout}>Sign Out</button>
+
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main style={{ padding: "40px" }}>
-      <h1>THE CLEAN SECTOR | PIT WALL</h1>
+    <main className="dashboard">
+      <aside className="dashboard-sidebar">
+        <Link to="/" className="dashboard-logo">
+          <img src={tcsLogo} alt="The Clean Sector" />
+        </Link>
 
-      <p>Welcome to your team workspace.</p>
-      <p>Signed in as: {session.user.email}</p>
+        <div className="dashboard-sidebar-label">PIT WALL</div>
 
-      <button onClick={handleLogout}>SIGN OUT</button>
+        <nav className="dashboard-nav" aria-label="Pit Wall navigation">
+          {navigation.map((item) => (
+            <button
+              key={item}
+              className={activePage === item ? "active" : ""}
+              aria-current={activePage === item ? "page" : undefined}
+              onClick={() => setActivePage(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </nav>
 
-      {error && <p role="alert">{error}</p>}
+        <div className="dashboard-sidebar-bottom">
+          <Link to="/">Public Website</Link>
+
+          <button onClick={handleLogout}>Sign Out</button>
+
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </aside>
+
+      <div className="dashboard-main">
+        <header className="dashboard-topbar">
+          <span>TEAM WORKSPACE</span>
+
+          <div className="dashboard-account">
+            <span className="dashboard-online"></span>
+
+            <span>{member.full_name}</span>
+
+            <span className={`dashboard-role role-${member.role}`}>
+              {member.role.toUpperCase()}
+            </span>
+          </div>
+        </header>
+
+        <div className="dashboard-content">
+          <div className="dashboard-page-heading">
+            <h1>{activePage.toUpperCase()}.</h1>
+
+            <p>
+              {activePage === "Overview"
+                ? `Welcome back, ${member.full_name.split(" ")[0]}.`
+                : "Team workspace"}
+            </p>
+          </div>
+
+          {activePage === "Overview" ? (
+            <DashboardOverview key={member.id} onNavigate={setActivePage} />
+          ) : activePage === "Telemetry" ? (
+            <Telemetry />
+          ) : (
+            <section className="dashboard-empty">
+              <h2>{activePage}</h2>
+              <p>This section is under development.</p>
+
+              <button onClick={() => setActivePage("Overview")}>
+                Return to overview
+              </button>
+            </section>
+          )}
+        </div>
+      </div>
     </main>
   );
 }
