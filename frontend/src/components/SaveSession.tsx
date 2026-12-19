@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-
 import { readIBTMetadata } from "../lib/telemetry/ibtReader";
-
 import type { LapResult } from "../lib/telemetry/lapAnalyzer.worker";
+
+type SessionType =
+  | "general_race"
+  | "general_practice"
+  | "event_solo_practice"
+  | "event_team_practice";
 
 type RaceEvent = {
   id: string;
@@ -18,11 +22,25 @@ type SaveSessionProps = {
 
 function SaveSession({ file, laps }: SaveSessionProps) {
   const [events, setEvents] = useState<RaceEvent[]>([]);
+  const [sessionType, setSessionType] = useState<SessionType | "">("");
   const [eventId, setEventId] = useState("");
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [eventsError, setEventsError] = useState("");
+
+  const isEventSession =
+    sessionType === "event_solo_practice" ||
+    sessionType === "event_team_practice";
+
+  const canSave =
+    sessionType !== "" &&
+    (!isEventSession ||
+      (!loadingEvents && events.some((event) => event.id === eventId))) &&
+    laps.length > 0 &&
+    !saving &&
+    !saved;
 
   useEffect(() => {
     let cancelled = false;
@@ -37,13 +55,13 @@ function SaveSession({ file, laps }: SaveSessionProps) {
         if (cancelled) return;
 
         if (error) {
-          setError("Unable to load race events.");
+          setEventsError("Unable to load race events.");
         } else {
           setEvents(data ?? []);
         }
       } catch {
         if (!cancelled) {
-          setError("Unable to connect to the database.");
+          setEventsError("Unable to connect to the database.");
         }
       } finally {
         if (!cancelled) {
@@ -60,9 +78,7 @@ function SaveSession({ file, laps }: SaveSessionProps) {
   }, []);
 
   async function handleSave() {
-    if (saving || saved || !eventId || laps.length === 0) {
-      return;
-    }
+    if (!canSave) return;
 
     setSaving(true);
     setError("");
@@ -71,7 +87,8 @@ function SaveSession({ file, laps }: SaveSessionProps) {
       const metadata = await readIBTMetadata(file);
 
       const { error } = await supabase.from("telemetry_sessions").insert({
-        race_event_id: eventId === "general" ? null : eventId,
+        session_type: sessionType,
+        race_event_id: isEventSession ? eventId : null,
         file_name: file.name,
         file_size_bytes: file.size,
         tick_rate: metadata.tickRate,
@@ -100,36 +117,78 @@ function SaveSession({ file, laps }: SaveSessionProps) {
       <h2>SAVE SESSION.</h2>
 
       <p>
-        Associate this recording with a team event or save it as a general race
-        or practice session.
+        Categorize your recording before saving it to your personal or team
+        workspace.
       </p>
 
       <div className="telemetry-save-field">
-        <label htmlFor="race-event">ASSOCIATED EVENT</label>
+        <label htmlFor="session-type">SESSION TYPE</label>
 
         <select
-          id="race-event"
-          value={eventId}
-          disabled={loadingEvents || saving || saved}
-          onChange={(event) => setEventId(event.target.value)}
+          id="session-type"
+          value={sessionType}
+          disabled={saving || saved}
+          onChange={(event) => {
+            setSessionType(event.target.value as SessionType | "");
+            setEventId("");
+            setError("");
+          }}
         >
-          <option value="">Select an event</option>
-
-          <option value="general">General Race / Practice</option>
-
-          {events.map((event) => (
-            <option key={event.id} value={event.id}>
-              {event.name}
-            </option>
-          ))}
+          <option value="">Select session type</option>
+          <option value="general_race">General Race</option>
+          <option value="general_practice">General Practice</option>
+          <option value="event_solo_practice">Event Solo Practice</option>
+          <option value="event_team_practice">Event Team Practice</option>
         </select>
       </div>
 
+      {isEventSession && (
+        <div className="telemetry-save-field">
+          <label htmlFor="race-event">ASSOCIATED EVENT</label>
+
+          <select
+            id="race-event"
+            value={eventId}
+            disabled={loadingEvents || saving || saved}
+            onChange={(event) => {
+              setEventId(event.target.value);
+              setError("");
+            }}
+          >
+            <option value="">
+              {loadingEvents ? "Loading events..." : "Select a race event"}
+            </option>
+
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.name}
+              </option>
+            ))}
+          </select>
+
+          {eventsError && (
+            <p className="telemetry-error" role="alert">
+              {eventsError}
+            </p>
+          )}
+
+          {!loadingEvents && !eventsError && events.length === 0 && (
+            <p>No race events available.</p>
+          )}
+        </div>
+      )}
+
+      {sessionType && !saved && (
+        <p className="telemetry-analysis-note">
+          {isEventSession
+            ? "This session will be shared with approved team members in Team Data."
+            : "This session will be stored privately in your Personal Data."}
+        </p>
+      )}
+
       <button
         className="telemetry-save-button"
-        disabled={
-          loadingEvents || saving || saved || !eventId || laps.length === 0
-        }
+        disabled={!canSave}
         onClick={handleSave}
       >
         {saved
@@ -141,7 +200,7 @@ function SaveSession({ file, laps }: SaveSessionProps) {
 
       {saved && (
         <p className="telemetry-success" role="status">
-          Session saved successfully to The Clean Sector database.
+          Session saved successfully.
         </p>
       )}
 
