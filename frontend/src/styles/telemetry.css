@@ -511,3 +511,130 @@
     width: 100%;
   }
 }
+
+/* ==============================
+   TCS CUSTOM DROPDOWNS
+================================= */
+
+.telemetry-save-field label {
+  color: #a3a3a3;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+}
+
+.telemetry-save-field select {
+  width: 100%;
+  min-height: 54px;
+  padding: 16px 18px;
+  background: #161616;
+  border: 1px solid #333333;
+  border-radius: 4px;
+  color: #ffffff;
+  color-scheme: dark;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.telemetry-save-field select:hover:not(:disabled) {
+  background: #1c1c1c;
+  border-color: #666666;
+}
+
+.telemetry-save-field select:focus-visible {
+  outline: 2px solid #aaaaaa;
+  outline-offset: 3px;
+}
+
+.telemetry-save-field select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Modern customizable dropdown menu */
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .telemetry-save-field select,
+  .telemetry-save-field select::picker(select) {
+    appearance: base-select;
+  }
+
+  .telemetry-save-field select::picker-icon {
+    color: #aaaaaa;
+    transition: rotate 0.2s ease;
+  }
+
+  .telemetry-save-field select:open::picker-icon {
+    rotate: 180deg;
+    color: #ffffff;
+  }
+
+  .telemetry-save-field select:open {
+    border-color: #777777;
+    background: #1c1c1c;
+  }
+
+  .telemetry-save-field select::picker(select) {
+    margin-top: 6px;
+    padding: 6px;
+    background: #181818;
+    border: 1px solid #353535;
+    border-radius: 5px;
+    color: #ffffff;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+  }
+
+  .telemetry-save-field option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+    padding: 12px 15px;
+    background: transparent;
+    border-radius: 3px;
+    color: #bcbcbc;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .telemetry-save-field option:checked {
+    background: #2a2a2a;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .telemetry-save-field option:hover,
+  .telemetry-save-field option:focus-visible {
+    background: #303030;
+    color: #ffffff;
+  }
+
+  .telemetry-save-field option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: #ffffff;
+  }
+
+  .telemetry-save-field optgroup {
+    color: #929292;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .telemetry-save-field optgroup + optgroup {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #333333;
+  }
+}

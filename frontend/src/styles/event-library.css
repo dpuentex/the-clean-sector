@@ -1,0 +1,274 @@
+/* ==============================
+   TCS EVENT LIBRARY
+================================= */
+
+.event-library {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.event-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.event-folder {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid #292929;
+  background: #141414;
+  color: #ffffff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.event-folder:hover {
+  background: #1b1b1b;
+  border-color: #777777;
+}
+
+.event-folder:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.event-folder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.event-folder-status {
+  display: inline-flex;
+  padding: 6px 10px;
+  border: 1px solid #444444;
+  color: #a0a0a0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.event-folder-status.status-upcoming {
+  color: #65c78b;
+  border-color: rgba(101, 199, 139, 0.3);
+  background: rgba(101, 199, 139, 0.06);
+}
+
+.event-folder-status.status-active {
+  color: #e0b96d;
+  border-color: rgba(224, 185, 109, 0.3);
+  background: rgba(224, 185, 109, 0.06);
+}
+
+.event-folder-arrow {
+  color: #aaaaaa;
+  font-size: 22px;
+  transition: transform 0.2s ease;
+}
+
+.event-folder:hover .event-folder-arrow {
+  transform: translateX(4px);
+  color: #ffffff;
+}
+
+.event-folder h3 {
+  margin: 0 0 12px;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.event-folder p {
+  margin: 0 0 28px;
+  color: #aaaaaa;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.event-folder-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #292929;
+  color: #929292;
+  font-size: 12px;
+}
+
+.event-folder-footer strong {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* ==============================
+   EVENT DETAILS
+================================= */
+
+.event-back-button {
+  align-self: flex-start;
+  padding: 13px 18px;
+  border: 1px solid #333333;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.event-back-button:hover {
+  background: #222222;
+  border-color: #777777;
+}
+
+.event-back-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.event-detail-header {
+  padding: 30px;
+  background: #141414;
+  border: 1px solid #292929;
+}
+
+.event-detail-header h2 {
+  margin: 20px 0 12px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.event-detail-header p {
+  margin: 0;
+  color: #aaaaaa;
+  font-size: 14px;
+}
+
+.event-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #292929;
+  color: #929292;
+  font-size: 12px;
+}
+
+/* ==============================
+   TCS SESSION FILTERS
+================================= */
+
+.session-history-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.session-history-filters .telemetry-save-field {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.session-history-filters .telemetry-save-field p {
+  color: #ff7777;
+  font-size: 12px;
+}
+
+/* ==============================
+   TCS DRIVER PERFORMANCE
+================================= */
+
+.driver-performance {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+.driver-performance > h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.driver-performance > .telemetry-analysis-note {
+  margin: 0;
+}
+
+.driver-performance .telemetry-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.driver-performance .session-card-header h3 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ==============================
+   TEST TELEMETRY STATUS
+================================= */
+
+.session-test {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.08);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* ==============================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 1100px) {
+  .driver-performance .telemetry-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .event-library-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .event-folder,
+  .event-detail-header {
+    padding: 20px;
+  }
+
+  .event-folder h3,
+  .event-detail-header h2 {
+    font-size: 22px;
+  }
+
+  .session-history-filters {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

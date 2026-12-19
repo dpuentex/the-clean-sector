@@ -7,7 +7,8 @@ type SessionType =
   | "general_race"
   | "general_practice"
   | "event_solo_practice"
-  | "event_team_practice";
+  | "event_team_practice"
+  | "event_team_race";
 
 type RaceEvent = {
   id: string;
@@ -32,7 +33,8 @@ function SaveSession({ file, laps }: SaveSessionProps) {
 
   const isEventSession =
     sessionType === "event_solo_practice" ||
-    sessionType === "event_team_practice";
+    sessionType === "event_team_practice" ||
+    sessionType === "event_team_race";
 
   const canSave =
     sessionType !== "" &&
@@ -116,10 +118,7 @@ function SaveSession({ file, laps }: SaveSessionProps) {
     <section className="telemetry-save">
       <h2>SAVE SESSION.</h2>
 
-      <p>
-        Categorize your recording before saving it to your personal or team
-        workspace.
-      </p>
+      <p>Select a session type before saving your telemetry.</p>
 
       <div className="telemetry-save-field">
         <label htmlFor="session-type">SESSION TYPE</label>
@@ -135,10 +134,20 @@ function SaveSession({ file, laps }: SaveSessionProps) {
           }}
         >
           <option value="">Select session type</option>
-          <option value="general_race">General Race</option>
-          <option value="general_practice">General Practice</option>
-          <option value="event_solo_practice">Event Solo Practice</option>
-          <option value="event_team_practice">Event Team Practice</option>
+
+          <optgroup label="Solo Data">
+            <option value="general_race">Solo Race</option>
+
+            <option value="general_practice">Solo Practice</option>
+          </optgroup>
+
+          <optgroup label="Team Event Data">
+            <option value="event_solo_practice">Solo Test</option>
+
+            <option value="event_team_practice">Team Practice</option>
+
+            <option value="event_team_race">Team Race</option>
+          </optgroup>
         </select>
       </div>
 
@@ -181,8 +190,8 @@ function SaveSession({ file, laps }: SaveSessionProps) {
       {sessionType && !saved && (
         <p className="telemetry-analysis-note">
           {isEventSession
-            ? "This session will be shared with approved team members in Team Data."
-            : "This session will be stored privately in your Personal Data."}
+            ? "This session will be shared with approved team members in Team Event Data."
+            : "This session will be stored privately in your Solo Data."}
         </p>
       )}
 

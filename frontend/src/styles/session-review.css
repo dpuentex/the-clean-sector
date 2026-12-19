@@ -1,0 +1,177 @@
+/* Pit Wall telemetry review */
+.session-rejected {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  color: #f18e91;
+  background: rgba(183, 55, 64, 0.08);
+  border: 1px solid rgba(241, 142, 145, 0.35);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.session-review-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.session-review-card-actions .session-details-button {
+  margin: 0;
+}
+
+.session-review-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 10px 15px;
+  border: 1px solid #444;
+  border-radius: 0;
+  background: #151515;
+  color: #ededed;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.session-review-action:hover:not(:disabled) {
+  background: #242424;
+  border-color: #777;
+}
+
+.session-review-action:focus-visible,
+.session-review-checkbox:focus-visible,
+.session-review-form textarea:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.session-review-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.session-review-action.review-approve {
+  color: #a0edb8;
+  background: #15251b;
+  border-color: #3e7652;
+}
+
+.session-review-action.review-reject {
+  color: #f18e91;
+  background: #211719;
+  border-color: #78454a;
+}
+
+.session-lap-review {
+  margin-top: 24px;
+  border-top: 1px solid #303030;
+  padding-top: 24px;
+  min-width: 0;
+}
+
+.session-review-intro h4 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.session-review-intro p,
+.session-test-delete p {
+  color: #a7a7a7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.session-review-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: #85c99b;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.session-lap-excluded td {
+  color: #999;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.session-excluded-label {
+  display: block;
+  color: #f18e91;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-top: 5px;
+}
+
+.session-review-form {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #303030;
+  background: #111;
+}
+
+.session-review-form label {
+  display: block;
+  margin-bottom: 10px;
+  color: #b5b5b5;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.session-review-form textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #393939;
+  color: #f5f5f5;
+  background: #181818;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.session-review-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border-left: 2px solid #777;
+  color: #c1c1c1;
+  background: #121212;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.session-test-delete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.session-test-delete p,
+.session-review-error {
+  flex-basis: 100%;
+}
+
+.session-review-error {
+  color: #f18e91;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 540px) {
+  .session-review-form { padding: 14px; }
+  .session-review-card-actions { align-items: stretch; }
+  .session-review-action { flex-grow: 1; }
+}

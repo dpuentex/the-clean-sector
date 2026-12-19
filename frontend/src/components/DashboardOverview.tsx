@@ -136,6 +136,7 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
 
         <div className="dashboard-stat">
           <span>RACE DURATION</span>
+
           <h2>{upcomingRace ? `${upcomingRace.duration_hours}H` : "—"}</h2>
         </div>
 
@@ -146,6 +147,7 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
 
         <div className="dashboard-stat">
           <span>LAST RACE RESULT</span>
+
           <h2>
             {lastRace?.finish_position ? `P${lastRace.finish_position}` : "—"}
           </h2>
@@ -186,6 +188,11 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
             <p>Upload and analyze driving sessions.</p>
           </button>
 
+          <button onClick={() => onNavigate("Solo Data")}>
+            <h3>Solo Data</h3>
+            <p>Access your personal racing and practice records.</p>
+          </button>
+
           <button onClick={() => onNavigate("Race Strategy")}>
             <h3>Race Strategy</h3>
             <p>Manage stints, fuel and race preparation.</p>
@@ -196,9 +203,14 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
             <p>Access shared setups and testing notes.</p>
           </button>
 
-          <button onClick={() => onNavigate("Team Data")}>
-            <h3>Team Data</h3>
-            <p>Access team practice records.</p>
+          <button onClick={() => onNavigate("Team Event Data")}>
+            <h3>Team Event Data</h3>
+            <p>Access shared testing, practice and race records.</p>
+          </button>
+
+          <button onClick={() => onNavigate("Team Members")}>
+            <h3>Team Members</h3>
+            <p>View the team roster.</p>
           </button>
         </div>
       </section>

@@ -16,9 +16,10 @@ import "../styles/dashboard.css";
 const navigation = [
   "Overview",
   "Telemetry",
+  "Solo Data",
   "Race Strategy",
   "Setups",
-  "Team Data",
+  "Team Event Data",
   "Team Members",
 ];
 
@@ -135,7 +136,11 @@ function Dashboard() {
             <p>
               {activePage === "Overview"
                 ? `Welcome back, ${member.full_name.split(" ")[0]}.`
-                : "Team workspace"}
+                : activePage === "Solo Data"
+                  ? "Your personal racing and practice sessions."
+                  : activePage === "Team Event Data"
+                    ? "Shared team testing, practice and race data."
+                    : "Team workspace"}
             </p>
           </div>
 
@@ -143,11 +148,22 @@ function Dashboard() {
             <DashboardOverview key={member.id} onNavigate={setActivePage} />
           ) : activePage === "Telemetry" ? (
             <Telemetry />
-          ) : activePage === "Team Data" ? (
-            <SessionHistory />
+          ) : activePage === "Solo Data" ? (
+            <SessionHistory
+              key={`solo-${member.id}`}
+              scope="personal"
+              memberId={member.id}
+            />
+          ) : activePage === "Team Event Data" ? (
+            <SessionHistory
+              key={`team-${member.id}`}
+              scope="team"
+              memberId={member.id}
+            />
           ) : (
             <section className="dashboard-empty">
               <h2>{activePage}</h2>
+
               <p>This section is under development.</p>
 
               <button onClick={() => setActivePage("Overview")}>

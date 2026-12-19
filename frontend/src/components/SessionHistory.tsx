@@ -1,15 +1,54 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-
 import type { LapResult } from "../lib/telemetry/lapAnalyzer.worker";
 
+import DriverPerformance from "./DriverPerformance";
+
 import "../styles/telemetry.css";
+import "../styles/event-library.css";
+import "../styles/session-review.css";
+
+type SessionType =
+  | "general_race"
+  | "general_practice"
+  | "event_solo_practice"
+  | "event_team_practice"
+  | "event_team_race";
+
+type SessionHistoryProps = {
+  scope: "personal" | "team";
+  memberId: string;
+};
+
+type RaceEvent = {
+  id: string;
+  name: string;
+  track: string;
+  car: string;
+  duration_hours: number;
+  status: "upcoming" | "active" | "completed";
+};
+
+type TeamDriver = {
+  id: string;
+  full_name: string;
+  role: string;
+  country: string | null;
+};
 
 type SavedSession = {
   id: string;
+  member_id: string;
+  race_event_id: string | null;
   file_name: string;
+  session_type: SessionType;
   created_at: string;
   review_status: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_notes: string;
+  excluded_lap_indices: number[];
+  is_test: boolean;
   laps: unknown;
   race_events: {
     name: string;
@@ -17,6 +56,14 @@ type SavedSession = {
   team_members: {
     full_name: string;
   } | null;
+};
+
+const sessionLabels: Record<SessionType, string> = {
+  general_race: "Solo Race",
+  general_practice: "Solo Practice",
+  event_solo_practice: "Solo Test",
+  event_team_practice: "Team Practice",
+  event_team_race: "Team Race",
 };
 
 function isLapResult(value: unknown): value is LapResult {
@@ -48,37 +95,390 @@ function formatLapTime(seconds: number) {
   const secs = Math.floor((totalMs % 60000) / 1000);
   const ms = totalMs % 1000;
 
-  return `${minutes}:${String(secs).padStart(2, "0")}.${String(ms).padStart(
-    3,
-    "0",
-  )}`;
+  return `${minutes}:${String(secs).padStart(2, "0")}.${String(ms).padStart(3, "0")}`;
 }
 
-function SessionHistory() {
-  const [sessions, setSessions] = useState<SavedSession[]>([]);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+type ReviewStatus = "unverified" | "verified" | "rejected";
+
+type ReviewFields = Pick<SavedSession,
+  "review_status" | "reviewed_by" | "reviewed_at" |
+  "review_notes" | "excluded_lap_indices"
+>;
+
+// Preserve original JSON array indices, even if an invalid row is skipped.
+function getLapRows(laps: unknown): { index: number; lap: LapResult }[] {
+  if (!Array.isArray(laps)) return [];
+  return laps.flatMap((value: unknown, index: number) =>
+    isLapResult(value) ? [{ index, lap: value }] : [],
+  );
+}
+
+type BreakdownProps = {
+  session: SavedSession;
+  canReview: boolean;
+  onSaved: (id: string, review: ReviewFields) => void;
+};
+
+function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
+  const [excluded, setExcluded] = useState<number[]>(
+    () => [...(session.excluded_lap_indices ?? [])],
+  );
+  const [notes, setNotes] = useState(session.review_notes ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const rows = getLapRows(session.laps);
+  const selected = new Set(excluded);
+  const includedTrack = rows.filter(
+    ({ index, lap }) => !selected.has(index) && lap.pitStatus === "track",
+  );
+  const fastest = includedTrack.reduce<number | null>(
+    (best, { lap }) => best === null ? lap.lapTime : Math.min(best, lap.lapTime),
+    null,
+  );
+
+  function toggleLap(index: number) {
+    setExcluded((current) =>
+      current.includes(index)
+        ? current.filter((value) => value !== index)
+        : [...current, index].sort((a, b) => a - b),
+    );
+    setError("");
+  }
+
+  async function saveReview(status: ReviewStatus) {
+    if (!canReview || saving) return;
+    if (status === "verified" && includedTrack.length === 0) {
+      setError("Include at least one valid on-track lap before verifying.");
+      return;
+    }
+    if (status === "rejected" && !notes.trim()) {
+      setError("Enter a reason for rejecting this session.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      let query = supabase.from("telemetry_sessions").update({
+        review_status: status,
+        review_notes: notes.trim(),
+        excluded_lap_indices: excluded,
+      }).eq("id", session.id);
+      query = session.reviewed_at
+        ? query.eq("reviewed_at", session.reviewed_at)
+        : query.is("reviewed_at", null);
+      const { data, error } = await query
+        .select("review_status, reviewed_by, reviewed_at, review_notes, excluded_lap_indices")
+        .single();
+      if (error || !data) {
+        throw new Error(error?.message ?? "No session was updated. Refresh and try again.");
+      }
+      onSaved(session.id, data as ReviewFields);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save review.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="session-lap-review">
+      {canReview && (
+        <div className="session-review-intro">
+          <h4>SESSION REVIEW.</h4>
+          <p>Uncheck a lap to exclude it from performance calculations. Original lap data stays saved.</p>
+          <p>{includedTrack.length} included on-track laps · {excluded.length} excluded</p>
+        </div>
+      )}
+      <div className="telemetry-table-wrapper">
+        <table className="telemetry-lap-table">
+          <thead>
+            <tr>
+              {canReview && <th>Include</th>}
+              <th>Lap</th><th>Lap Time</th><th>Fuel Used</th><th>Timing</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ lap, index }) => {
+              const isExcluded = selected.has(index);
+              return (
+                <tr key={index} className={isExcluded ? "session-lap-excluded" : undefined}>
+                  {canReview && (
+                    <td>
+                      <input
+                        className="session-review-checkbox"
+                        type="checkbox"
+                        aria-label={`Include lap ${lap.lap}, record ${index + 1}`}
+                        checked={!isExcluded}
+                        disabled={saving}
+                        onChange={() => toggleLap(index)}
+                      />
+                    </td>
+                  )}
+                  <td>{lap.lap}</td>
+                  <td className={!isExcluded && lap.pitStatus === "track" && lap.lapTime === fastest ? "fastest-lap" : ""}>
+                    {formatLapTime(lap.lapTime)}
+                  </td>
+                  <td>{lap.fuelUsed !== null ? `${lap.fuelUsed.toFixed(2)} L` : "—"}</td>
+                  <td>{lap.timingSource === "reported" ? "Reported" : "Estimated"}</td>
+                  <td>
+                    {lap.pitStatus === "pit" ? "PIT ROAD" : lap.pitStatus === "track" ? "ON TRACK" : "UNKNOWN"}
+                    {isExcluded && <span className="session-excluded-label">EXCLUDED</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {canReview && (
+        <div className="session-review-form">
+          <label htmlFor={`review-notes-${session.id}`}>REVIEW NOTES</label>
+          <textarea
+            id={`review-notes-${session.id}`}
+            value={notes}
+            disabled={saving}
+            maxLength={2000}
+            rows={3}
+            placeholder="Timing issues, incidents, conditions or reasons for exclusions..."
+            onChange={(event) => setNotes(event.target.value)}
+          />
+          <p className="telemetry-analysis-note">Changes are saved when you select a review action.</p>
+          <div className="session-review-card-actions">
+            <button type="button" className="session-review-action review-approve"
+              disabled={saving || includedTrack.length === 0}
+              onClick={() => void saveReview("verified")}>
+              {saving ? "SAVING..." : "VERIFY SESSION"}
+            </button>
+            <button type="button" className="session-review-action review-reject"
+              disabled={saving} onClick={() => void saveReview("rejected")}>
+              REJECT SESSION
+            </button>
+            <button type="button" className="session-review-action"
+              disabled={saving} onClick={() => void saveReview("unverified")}>
+              SAVE AS UNVERIFIED
+            </button>
+          </div>
+          {error && <p className="session-review-error" role="alert">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DeleteTestSession({ session, onDeleted }: {
+  session: SavedSession;
+  onDeleted: (id: string) => void;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
 
+  async function deleteSession() {
+    if (deleting || !session.is_test) return;
+    setDeleting(true);
+    setError("");
+    try {
+      const { data, error } = await supabase.from("telemetry_sessions")
+        .delete().eq("id", session.id).eq("is_test", true).select("id").single();
+      if (error || !data) throw new Error(error?.message ?? "No test session was deleted.");
+      onDeleted(session.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete test data.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <div className="session-test-delete">
+      {confirming ? (
+        <>
+          <p>Delete this saved synthetic session? This cannot be undone.</p>
+          <button type="button" className="session-review-action review-reject"
+            disabled={deleting} onClick={() => void deleteSession()}>
+            {deleting ? "DELETING..." : "CONFIRM DELETE"}
+          </button>
+          <button type="button" className="session-review-action" disabled={deleting}
+            onClick={() => { setConfirming(false); setError(""); }}>
+            CANCEL
+          </button>
+        </>
+      ) : (
+        <button type="button" className="session-review-action review-reject"
+          onClick={() => setConfirming(true)}>DELETE TEST DATA</button>
+      )}
+      {error && <p className="session-review-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+function SessionHistory({ scope, memberId }: SessionHistoryProps) {
+  const [sessions, setSessions] = useState<SavedSession[]>([]);
+  const [events, setEvents] = useState<RaceEvent[]>([]);
+  const [drivers, setDrivers] = useState<TeamDriver[]>([]);
+
+  const [selectedEventId, setSelectedEventId] = useState("");
+  const [selectedDriverId, setSelectedDriverId] = useState("all");
+
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
+
+  const [loading, setLoading] = useState(true);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [loadingDrivers, setLoadingDrivers] = useState(true);
+
+  const [error, setError] = useState("");
+  const [eventsError, setEventsError] = useState("");
+  const [driversError, setDriversError] = useState("");
+
+  const isPersonal = scope === "personal";
+  const isAdmin = !isPersonal && drivers.some(
+    (driver) => driver.id === memberId && driver.role === "admin",
+  );
+
+  function applyReview(id: string, review: ReviewFields) {
+    setSessions((current) =>
+      current.map((session) => session.id === id ? { ...session, ...review } : session),
+    );
+  }
+
+  function removeSession(id: string) {
+    setSessions((current) => current.filter((session) => session.id !== id));
+    setExpandedId((current) => current === id ? null : current);
+  }
+
+  const selectedEvent = events.find((event) => event.id === selectedEventId);
+
+  // LOAD RACE EVENTS AND TEAM DRIVERS
+
   useEffect(() => {
+    if (scope !== "team") return;
+
+    let cancelled = false;
+
+    async function fetchEvents() {
+      setLoadingEvents(true);
+      setEventsError("");
+
+      try {
+        const { data, error } = await supabase
+          .from("race_events")
+          .select("id, name, track, car, duration_hours, status")
+          .order("created_at", { ascending: false });
+
+        if (cancelled) return;
+
+        if (error) {
+          setEventsError("Unable to load race events.");
+        } else {
+          setEvents(data ?? []);
+        }
+      } catch {
+        if (!cancelled) {
+          setEventsError("Unable to connect to the database.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingEvents(false);
+        }
+      }
+    }
+
+    async function fetchDrivers() {
+      setLoadingDrivers(true);
+      setDriversError("");
+      setDrivers([]);
+
+      try {
+        const { data, error } = await supabase
+          .from("team_members")
+          .select("id, full_name, role, country")
+          .in("role", ["admin", "driver"])
+          .order("full_name", { ascending: true });
+
+        if (cancelled) return;
+
+        if (error) {
+          setDriversError("Unable to load team drivers.");
+        } else {
+          setDrivers(data ?? []);
+        }
+      } catch {
+        if (!cancelled) {
+          setDriversError("Unable to connect to the database.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingDrivers(false);
+        }
+      }
+    }
+
+    void fetchEvents();
+    void fetchDrivers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [scope, memberId]);
+
+  // LOAD FILTERED TELEMETRY SESSIONS
+
+  useEffect(() => {
+    if (scope === "team" && !selectedEventId) {
+      return;
+    }
+
     let cancelled = false;
 
     async function fetchSessions() {
+      setLoading(true);
+      setError("");
+      setSessions([]);
+
       try {
-        const { data, error } = await supabase
-          .from("telemetry_sessions")
-          .select(
-            `
+        let query = supabase.from("telemetry_sessions").select(`
             id,
+            member_id,
+            race_event_id,
             file_name,
+            session_type,
             created_at,
             review_status,
+            reviewed_by,
+            reviewed_at,
+            review_notes,
+            excluded_lap_indices,
+            is_test,
             laps,
             race_events(name),
             team_members(full_name)
-          `,
-          )
+          `);
+
+        if (scope === "personal") {
+          query = query
+            .eq("member_id", memberId)
+            .in("session_type", ["general_race", "general_practice"]);
+        } else {
+          query = query
+            .eq("race_event_id", selectedEventId)
+            .in("session_type", [
+              "event_solo_practice",
+              "event_team_practice",
+              "event_team_race",
+            ]);
+
+          if (selectedDriverId !== "all") {
+            query = query.eq("member_id", selectedDriverId);
+          }
+        }
+
+        if (category !== "all") {
+          query = query.eq("session_type", category);
+        }
+
+        const { data, error } = await query
           .order("created_at", { ascending: false })
           .limit(50);
 
@@ -105,41 +505,144 @@ function SessionHistory() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [scope, memberId, selectedEventId, selectedDriverId, category]);
+
+  function openEvent(eventId: string) {
+    setSessions([]);
+    setSearch("");
+    setCategory("all");
+    setSelectedDriverId("all");
+    setExpandedId(null);
+    setError("");
+    setLoading(true);
+    setSelectedEventId(eventId);
+  }
+
+  function closeEvent() {
+    setSelectedEventId("");
+    setSelectedDriverId("all");
+    setSessions([]);
+    setSearch("");
+    setCategory("all");
+    setExpandedId(null);
+    setError("");
+  }
 
   const filteredSessions = sessions.filter((session) => {
-    const query = search.toLowerCase();
+    const query = search.trim().toLowerCase();
 
     return (
       session.file_name.toLowerCase().includes(query) ||
       (session.team_members?.full_name ?? "").toLowerCase().includes(query) ||
-      (session.race_events?.name ?? "General Race / Practice")
-        .toLowerCase()
-        .includes(query)
+      (session.race_events?.name ?? "").toLowerCase().includes(query) ||
+      (sessionLabels[session.session_type] ?? session.session_type).toLowerCase().includes(query)
     );
   });
 
-  if (loading) {
-    return (
-      <section className="dashboard-empty">Loading session history...</section>
-    );
-  }
+  // TEAM EVENT LIBRARY
 
-  if (error) {
+  if (!isPersonal && !selectedEventId) {
+    if (loadingEvents) {
+      return (
+        <section className="dashboard-empty">Loading race events...</section>
+      );
+    }
+
+    if (eventsError) {
+      return (
+        <section className="dashboard-empty" role="alert">
+          {eventsError}
+        </section>
+      );
+    }
+
     return (
-      <section className="dashboard-empty" role="alert">
-        {error}
+      <section className="event-library">
+        <div className="session-history-header">
+          <div>
+            <h2>RACE EVENTS.</h2>
+            <p>Select an event to access its telemetry.</p>
+          </div>
+        </div>
+
+        {events.length === 0 && (
+          <div className="dashboard-empty">
+            <h2>No race events available.</h2>
+          </div>
+        )}
+
+        <div className="event-library-grid">
+          {events.map((event) => (
+            <button
+              className="event-folder"
+              key={event.id}
+              onClick={() => openEvent(event.id)}
+            >
+              <div className="event-folder-top">
+                <span className={`event-folder-status status-${event.status}`}>
+                  {event.status.toUpperCase()}
+                </span>
+
+                <span className="event-folder-arrow">→</span>
+              </div>
+
+              <h3>{event.name.toUpperCase()}.</h3>
+
+              <p>{event.car}</p>
+
+              <div className="event-folder-footer">
+                <span>{event.track}</span>
+                <strong>{event.duration_hours}H</strong>
+              </div>
+            </button>
+          ))}
+        </div>
       </section>
     );
   }
 
+  // SESSION HISTORY
+
   return (
     <section className="session-history">
+      {!isPersonal && (
+        <>
+          <button className="event-back-button" onClick={closeEvent}>
+            ← ALL RACE EVENTS
+          </button>
+
+          {selectedEvent && (
+            <div className="event-detail-header">
+              <span
+                className={`event-folder-status status-${selectedEvent.status}`}
+              >
+                {selectedEvent.status.toUpperCase()}
+              </span>
+
+              <h2>{selectedEvent.name.toUpperCase()}.</h2>
+
+              <p>{selectedEvent.car}</p>
+
+              <div className="event-detail-meta">
+                <span>{selectedEvent.track}</span>
+                <span>{selectedEvent.duration_hours}H</span>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
       <div className="session-history-header">
         <div>
-          <h2>SESSION HISTORY.</h2>
+          <h2>
+            {isPersonal ? "SOLO SESSION HISTORY." : "EVENT SESSION HISTORY."}
+          </h2>
 
-          <p>{sessions.length} recently saved telemetry sessions</p>
+          <p>
+            {loading
+              ? "Loading sessions..."
+              : `${filteredSessions.length} saved sessions`}
+          </p>
         </div>
 
         <input
@@ -151,161 +654,242 @@ function SessionHistory() {
         />
       </div>
 
-      {filteredSessions.length === 0 && (
-        <div className="dashboard-empty">
-          <h2>No sessions found.</h2>
-          <p>Saved telemetry sessions will appear here.</p>
-        </div>
-      )}
+      <div className="session-history-filters">
+        {!isPersonal && (
+          <div className="telemetry-save-field">
+            <label htmlFor="history-driver">DRIVER</label>
 
-      {filteredSessions.map((session) => {
-        const laps = Array.isArray(session.laps)
-          ? session.laps.filter(isLapResult)
-          : [];
-
-        const trackLaps = laps.filter((lap) => lap.pitStatus === "track");
-
-        const fastest =
-          trackLaps.length > 0
-            ? Math.min(...trackLaps.map((lap) => lap.lapTime))
-            : null;
-
-        const average =
-          trackLaps.length > 0
-            ? trackLaps.reduce((sum, lap) => sum + lap.lapTime, 0) /
-              trackLaps.length
-            : null;
-
-        const fuelLaps = trackLaps.filter((lap) => lap.fuelUsed !== null);
-
-        const averageFuel =
-          fuelLaps.length > 0
-            ? fuelLaps.reduce((sum, lap) => sum + (lap.fuelUsed ?? 0), 0) /
-              fuelLaps.length
-            : null;
-
-        const expanded = expandedId === session.id;
-
-        return (
-          <article className="session-history-card" key={session.id}>
-            <div className="session-card-header">
-              <div>
-                <span className="session-event">
-                  {session.race_events?.name ?? "General Race / Practice"}
-                </span>
-
-                <h3>{session.file_name}</h3>
-
-                <p>
-                  {session.team_members?.full_name ?? "Team member"}
-                  {" · "}
-                  {new Date(session.created_at).toLocaleString()}
-                </p>
-              </div>
-
-              <span
-                className={
-                  session.review_status === "verified"
-                    ? "session-verified"
-                    : "session-unverified"
-                }
-              >
-                {session.review_status.toUpperCase()}
-              </span>
-            </div>
-
-            <div className="telemetry-stats">
-              <div>
-                <span>COMPLETE LAPS</span>
-                <strong>{laps.length}</strong>
-              </div>
-
-              <div>
-                <span>FASTEST LAP</span>
-                <strong>
-                  {fastest !== null ? formatLapTime(fastest) : "—"}
-                </strong>
-              </div>
-
-              <div>
-                <span>AVERAGE LAP</span>
-                <strong>
-                  {average !== null ? formatLapTime(average) : "—"}
-                </strong>
-              </div>
-
-              <div>
-                <span>FUEL / LAP</span>
-                <strong>
-                  {averageFuel !== null ? `${averageFuel.toFixed(2)} L` : "—"}
-                </strong>
-              </div>
-            </div>
-
-            <button
-              className="session-details-button"
-              aria-expanded={expanded}
-              onClick={() => setExpandedId(expanded ? null : session.id)}
+            <select
+              id="history-driver"
+              value={selectedDriverId}
+              disabled={loadingDrivers}
+              onChange={(event) => {
+                setSessions([]);
+                setExpandedId(null);
+                setLoading(true);
+                setSelectedDriverId(event.target.value);
+              }}
             >
-              {expanded ? "HIDE LAP BREAKDOWN" : "VIEW LAP BREAKDOWN"}
-            </button>
+              <option value="all">
+                {loadingDrivers ? "Loading drivers..." : "All Drivers"}
+              </option>
 
-            {expanded && (
-              <div className="telemetry-table-wrapper">
-                <table className="telemetry-lap-table">
-                  <thead>
-                    <tr>
-                      <th>Lap</th>
-                      <th>Lap Time</th>
-                      <th>Fuel Used</th>
-                      <th>Timing</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
+              {drivers.map((driver) => (
+                <option key={driver.id} value={driver.id}>
+                  {driver.full_name}
+                </option>
+              ))}
+            </select>
 
-                  <tbody>
-                    {laps.map((lap, index) => (
-                      <tr key={`${lap.lap}-${index}`}>
-                        <td>{lap.lap}</td>
+            {driversError && <p role="alert">{driversError}</p>}
+          </div>
+        )}
 
-                        <td
-                          className={
-                            lap.lapTime === fastest && lap.pitStatus === "track"
-                              ? "fastest-lap"
-                              : ""
-                          }
-                        >
-                          {formatLapTime(lap.lapTime)}
-                        </td>
+        <div className="telemetry-save-field">
+          <label htmlFor="history-category">SESSION CATEGORY</label>
 
-                        <td>
-                          {lap.fuelUsed !== null
-                            ? `${lap.fuelUsed.toFixed(2)} L`
-                            : "—"}
-                        </td>
+          <select
+            id="history-category"
+            value={category}
+            onChange={(event) => {
+              setSessions([]);
+              setExpandedId(null);
+              setLoading(true);
+              setCategory(event.target.value);
+            }}
+          >
+            <option value="all">All Sessions</option>
 
-                        <td>
-                          {lap.timingSource === "reported"
-                            ? "Reported"
-                            : "Estimated"}
-                        </td>
+            {isPersonal ? (
+              <>
+                <option value="general_race">Solo Race</option>
 
-                        <td>
-                          {lap.pitStatus === "pit"
-                            ? "PIT ROAD"
-                            : lap.pitStatus === "track"
-                              ? "ON TRACK"
-                              : "UNKNOWN"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                <option value="general_practice">Solo Practice</option>
+              </>
+            ) : (
+              <>
+                <option value="event_solo_practice">Solo Test</option>
+
+                <option value="event_team_practice">Team Practice</option>
+
+                <option value="event_team_race">Team Race</option>
+              </>
             )}
-          </article>
-        );
-      })}
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="dashboard-empty">Loading session history...</div>
+      ) : error ? (
+        <div className="dashboard-empty" role="alert">
+          {error}
+        </div>
+      ) : (
+        <>
+          {!isPersonal && <DriverPerformance sessions={filteredSessions} />}
+
+          {filteredSessions.length === 0 && (
+            <div className="dashboard-empty">
+              <h2>No sessions found.</h2>
+
+              <p>No saved sessions match your selection.</p>
+            </div>
+          )}
+
+          {filteredSessions.map((session) => {
+            const rows = getLapRows(session.laps);
+            const excluded = new Set(session.excluded_lap_indices ?? []);
+            const trackLaps = rows
+              .filter(({ index, lap }) => !excluded.has(index) && lap.pitStatus === "track")
+              .map(({ lap }) => lap);
+
+            const fastest =
+              trackLaps.length > 0
+                ? Math.min(...trackLaps.map((lap) => lap.lapTime))
+                : null;
+
+            const average =
+              trackLaps.length > 0
+                ? trackLaps.reduce((sum, lap) => sum + lap.lapTime, 0) /
+                  trackLaps.length
+                : null;
+
+            const fuelLaps = trackLaps.filter((lap) => lap.fuelUsed !== null);
+
+            const averageFuel =
+              fuelLaps.length > 0
+                ? fuelLaps.reduce((sum, lap) => sum + (lap.fuelUsed ?? 0), 0) /
+                  fuelLaps.length
+                : null;
+
+            const expanded = expandedId === session.id;
+
+            const isTest =
+              session.is_test ||
+              session.file_name === "TCS-SYNTHETIC-test-session.ibt";
+
+            return (
+              <article className="session-history-card" key={session.id}>
+                <div className="session-card-header">
+                  <div>
+                    <span className="session-event">
+                      {sessionLabels[session.session_type]}
+                    </span>
+
+                    <h3>{session.file_name}</h3>
+
+                    <p>
+                      {session.team_members?.full_name ?? "Team member"}
+
+                      {" · "}
+
+                      {new Date(session.created_at).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <span
+                    className={
+                      isTest
+                        ? "session-test"
+                        : session.review_status === "verified"
+                          ? "session-verified"
+                          : session.review_status === "rejected"
+                            ? "session-rejected"
+                            : "session-unverified"
+                    }
+                  >
+                    {isTest ? "TEST DATA" : session.review_status.toUpperCase()}
+                  </span>
+                </div>
+
+                <div className="telemetry-stats">
+                  <div>
+                    <span>COMPLETE LAPS</span>
+                    <strong>{rows.length}</strong>
+                  </div>
+
+                  <div>
+                    <span>FASTEST LAP</span>
+
+                    <strong>
+                      {fastest !== null ? formatLapTime(fastest) : "—"}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>AVERAGE LAP</span>
+
+                    <strong>
+                      {average !== null ? formatLapTime(average) : "—"}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>FUEL / LAP</span>
+
+                    <strong>
+                      {averageFuel !== null
+                        ? `${averageFuel.toFixed(2)} L`
+                        : "—"}
+                    </strong>
+                  </div>
+                </div>
+
+                {isTest && (
+                  <p className="telemetry-analysis-note">
+                    Synthetic recording. Excluded from driver performance
+                    reports.
+                  </p>
+                )}
+
+                {session.review_status === "rejected" && !isTest && (
+                  <p className="telemetry-analysis-note">Rejected session. Excluded from performance reports.</p>
+                )}
+
+                {excluded.size > 0 && (
+                  <p className="telemetry-analysis-note">
+                    {excluded.size} lap(s) excluded from performance calculations.
+                  </p>
+                )}
+
+                {session.reviewed_at && (
+                  <p className="telemetry-analysis-note">
+                    Reviewed {new Date(session.reviewed_at).toLocaleString()}
+                  </p>
+                )}
+
+                {session.review_notes && (
+                  <p className="session-review-note">{session.review_notes}</p>
+                )}
+
+                <div className="session-review-card-actions">
+                <button
+                  className="session-details-button"
+                  aria-expanded={expanded}
+                  onClick={() => setExpandedId(expanded ? null : session.id)}
+                >
+                  {expanded ? "HIDE LAP BREAKDOWN" : "VIEW LAP BREAKDOWN"}
+                </button>
+
+                {isAdmin && session.is_test === true && (
+                  <DeleteTestSession session={session} onDeleted={removeSession} />
+                )}
+                </div>
+
+                {expanded && (
+                  <SessionLapBreakdown
+                    key={session.id + ":" + (session.reviewed_at ?? "pending")}
+                    session={session}
+                    canReview={isAdmin && !isTest && session.is_test === false}
+                    onSaved={applyReview}
+                  />
+                )}
+              </article>
+            );
+          })}
+        </>
+      )}
     </section>
   );
 }
