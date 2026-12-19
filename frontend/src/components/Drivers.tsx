@@ -5,6 +5,7 @@ import gerardoHelmet from "../assets/drivers/gerardo-mendoza.png";
 import alexHelmet from "../assets/drivers/alexander-kingston.png";
 import evanHelmet from "../assets/drivers/evan-hollingshead.png";
 import brandonHelmet from "../assets/drivers/brandon.png";
+import sebastianPortrait from "../assets/drivers/sebastian-zeno.png";
 import crewHeadset from "../assets/drivers/crew-chief-headset.png";
 
 type TeamMember = {
@@ -60,9 +61,9 @@ const crew: TeamMember[] = [
     image: crewHeadset,
   },
   {
-    name: "Sebastian Zeno",
-    role: "Crew Chief",
-    image: crewHeadset,
+  name: "Sebastian Zeno",
+  role: "Crew Chief",
+  image: sebastianPortrait,
   },
 ];
 
