@@ -100,9 +100,13 @@ function formatLapTime(seconds: number) {
 
 type ReviewStatus = "unverified" | "verified" | "rejected";
 
-type ReviewFields = Pick<SavedSession,
-  "review_status" | "reviewed_by" | "reviewed_at" |
-  "review_notes" | "excluded_lap_indices"
+type ReviewFields = Pick<
+  SavedSession,
+  | "review_status"
+  | "reviewed_by"
+  | "reviewed_at"
+  | "review_notes"
+  | "excluded_lap_indices"
 >;
 
 // Preserve original JSON array indices, even if an invalid row is skipped.
@@ -120,9 +124,9 @@ type BreakdownProps = {
 };
 
 function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
-  const [excluded, setExcluded] = useState<number[]>(
-    () => [...(session.excluded_lap_indices ?? [])],
-  );
+  const [excluded, setExcluded] = useState<number[]>(() => [
+    ...(session.excluded_lap_indices ?? []),
+  ]);
   const [notes, setNotes] = useState(session.review_notes ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -132,7 +136,8 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
     ({ index, lap }) => !selected.has(index) && lap.pitStatus === "track",
   );
   const fastest = includedTrack.reduce<number | null>(
-    (best, { lap }) => best === null ? lap.lapTime : Math.min(best, lap.lapTime),
+    (best, { lap }) =>
+      best === null ? lap.lapTime : Math.min(best, lap.lapTime),
     null,
   );
 
@@ -158,19 +163,26 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
     setSaving(true);
     setError("");
     try {
-      let query = supabase.from("telemetry_sessions").update({
-        review_status: status,
-        review_notes: notes.trim(),
-        excluded_lap_indices: excluded,
-      }).eq("id", session.id);
+      let query = supabase
+        .from("telemetry_sessions")
+        .update({
+          review_status: status,
+          review_notes: notes.trim(),
+          excluded_lap_indices: excluded,
+        })
+        .eq("id", session.id);
       query = session.reviewed_at
         ? query.eq("reviewed_at", session.reviewed_at)
         : query.is("reviewed_at", null);
       const { data, error } = await query
-        .select("review_status, reviewed_by, reviewed_at, review_notes, excluded_lap_indices")
+        .select(
+          "review_status, reviewed_by, reviewed_at, review_notes, excluded_lap_indices",
+        )
         .single();
       if (error || !data) {
-        throw new Error(error?.message ?? "No session was updated. Refresh and try again.");
+        throw new Error(
+          error?.message ?? "No session was updated. Refresh and try again.",
+        );
       }
       onSaved(session.id, data as ReviewFields);
     } catch (err) {
@@ -185,8 +197,14 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
       {canReview && (
         <div className="session-review-intro">
           <h4>SESSION REVIEW.</h4>
-          <p>Uncheck a lap to exclude it from performance calculations. Original lap data stays saved.</p>
-          <p>{includedTrack.length} included on-track laps · {excluded.length} excluded</p>
+          <p>
+            Uncheck a lap to exclude it from performance calculations. Original
+            lap data stays saved.
+          </p>
+          <p>
+            {includedTrack.length} included on-track laps · {excluded.length}{" "}
+            excluded
+          </p>
         </div>
       )}
       <div className="telemetry-table-wrapper">
@@ -194,14 +212,21 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
           <thead>
             <tr>
               {canReview && <th>Include</th>}
-              <th>Lap</th><th>Lap Time</th><th>Fuel Used</th><th>Timing</th><th>Status</th>
+              <th>Lap</th>
+              <th>Lap Time</th>
+              <th>Fuel Used</th>
+              <th>Timing</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(({ lap, index }) => {
               const isExcluded = selected.has(index);
               return (
-                <tr key={index} className={isExcluded ? "session-lap-excluded" : undefined}>
+                <tr
+                  key={index}
+                  className={isExcluded ? "session-lap-excluded" : undefined}
+                >
                   {canReview && (
                     <td>
                       <input
@@ -215,14 +240,34 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
                     </td>
                   )}
                   <td>{lap.lap}</td>
-                  <td className={!isExcluded && lap.pitStatus === "track" && lap.lapTime === fastest ? "fastest-lap" : ""}>
+                  <td
+                    className={
+                      !isExcluded &&
+                      lap.pitStatus === "track" &&
+                      lap.lapTime === fastest
+                        ? "fastest-lap"
+                        : ""
+                    }
+                  >
                     {formatLapTime(lap.lapTime)}
                   </td>
-                  <td>{lap.fuelUsed !== null ? `${lap.fuelUsed.toFixed(2)} L` : "—"}</td>
-                  <td>{lap.timingSource === "reported" ? "Reported" : "Estimated"}</td>
                   <td>
-                    {lap.pitStatus === "pit" ? "PIT ROAD" : lap.pitStatus === "track" ? "ON TRACK" : "UNKNOWN"}
-                    {isExcluded && <span className="session-excluded-label">EXCLUDED</span>}
+                    {lap.fuelUsed !== null
+                      ? `${lap.fuelUsed.toFixed(2)} L`
+                      : "—"}
+                  </td>
+                  <td>
+                    {lap.timingSource === "reported" ? "Reported" : "Estimated"}
+                  </td>
+                  <td>
+                    {lap.pitStatus === "pit"
+                      ? "PIT ROAD"
+                      : lap.pitStatus === "track"
+                        ? "ON TRACK"
+                        : "UNKNOWN"}
+                    {isExcluded && (
+                      <span className="session-excluded-label">EXCLUDED</span>
+                    )}
                   </td>
                 </tr>
               );
@@ -242,30 +287,50 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
             placeholder="Timing issues, incidents, conditions or reasons for exclusions..."
             onChange={(event) => setNotes(event.target.value)}
           />
-          <p className="telemetry-analysis-note">Changes are saved when you select a review action.</p>
+          <p className="telemetry-analysis-note">
+            Changes are saved when you select a review action.
+          </p>
           <div className="session-review-card-actions">
-            <button type="button" className="session-review-action review-approve"
+            <button
+              type="button"
+              className="session-review-action review-approve"
               disabled={saving || includedTrack.length === 0}
-              onClick={() => void saveReview("verified")}>
+              onClick={() => void saveReview("verified")}
+            >
               {saving ? "SAVING..." : "VERIFY SESSION"}
             </button>
-            <button type="button" className="session-review-action review-reject"
-              disabled={saving} onClick={() => void saveReview("rejected")}>
+            <button
+              type="button"
+              className="session-review-action review-reject"
+              disabled={saving}
+              onClick={() => void saveReview("rejected")}
+            >
               REJECT SESSION
             </button>
-            <button type="button" className="session-review-action"
-              disabled={saving} onClick={() => void saveReview("unverified")}>
+            <button
+              type="button"
+              className="session-review-action"
+              disabled={saving}
+              onClick={() => void saveReview("unverified")}
+            >
               SAVE AS UNVERIFIED
             </button>
           </div>
-          {error && <p className="session-review-error" role="alert">{error}</p>}
+          {error && (
+            <p className="session-review-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function DeleteTestSession({ session, onDeleted }: {
+function DeleteTestSession({
+  session,
+  onDeleted,
+}: {
   session: SavedSession;
   onDeleted: (id: string) => void;
 }) {
@@ -278,12 +343,20 @@ function DeleteTestSession({ session, onDeleted }: {
     setDeleting(true);
     setError("");
     try {
-      const { data, error } = await supabase.from("telemetry_sessions")
-        .delete().eq("id", session.id).eq("is_test", true).select("id").single();
-      if (error || !data) throw new Error(error?.message ?? "No test session was deleted.");
+      const { data, error } = await supabase
+        .from("telemetry_sessions")
+        .delete()
+        .eq("id", session.id)
+        .eq("is_test", true)
+        .select("id")
+        .single();
+      if (error || !data)
+        throw new Error(error?.message ?? "No test session was deleted.");
       onDeleted(session.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to delete test data.");
+      setError(
+        err instanceof Error ? err.message : "Unable to delete test data.",
+      );
     } finally {
       setDeleting(false);
     }
@@ -294,20 +367,40 @@ function DeleteTestSession({ session, onDeleted }: {
       {confirming ? (
         <>
           <p>Delete this saved synthetic session? This cannot be undone.</p>
-          <button type="button" className="session-review-action review-reject"
-            disabled={deleting} onClick={() => void deleteSession()}>
+          <button
+            type="button"
+            className="session-review-action review-reject"
+            disabled={deleting}
+            onClick={() => void deleteSession()}
+          >
             {deleting ? "DELETING..." : "CONFIRM DELETE"}
           </button>
-          <button type="button" className="session-review-action" disabled={deleting}
-            onClick={() => { setConfirming(false); setError(""); }}>
+          <button
+            type="button"
+            className="session-review-action"
+            disabled={deleting}
+            onClick={() => {
+              setConfirming(false);
+              setError("");
+            }}
+          >
             CANCEL
           </button>
         </>
       ) : (
-        <button type="button" className="session-review-action review-reject"
-          onClick={() => setConfirming(true)}>DELETE TEST DATA</button>
+        <button
+          type="button"
+          className="session-review-action review-reject"
+          onClick={() => setConfirming(true)}
+        >
+          DELETE TEST DATA
+        </button>
       )}
-      {error && <p className="session-review-error" role="alert">{error}</p>}
+      {error && (
+        <p className="session-review-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -333,19 +426,21 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
   const [driversError, setDriversError] = useState("");
 
   const isPersonal = scope === "personal";
-  const isAdmin = !isPersonal && drivers.some(
-    (driver) => driver.id === memberId && driver.role === "admin",
-  );
+  const isAdmin =
+    !isPersonal &&
+    drivers.some((driver) => driver.id === memberId && driver.role === "admin");
 
   function applyReview(id: string, review: ReviewFields) {
     setSessions((current) =>
-      current.map((session) => session.id === id ? { ...session, ...review } : session),
+      current.map((session) =>
+        session.id === id ? { ...session, ...review } : session,
+      ),
     );
   }
 
   function removeSession(id: string) {
     setSessions((current) => current.filter((session) => session.id !== id));
-    setExpandedId((current) => current === id ? null : current);
+    setExpandedId((current) => (current === id ? null : current));
   }
 
   const selectedEvent = events.find((event) => event.id === selectedEventId);
@@ -535,7 +630,9 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
       session.file_name.toLowerCase().includes(query) ||
       (session.team_members?.full_name ?? "").toLowerCase().includes(query) ||
       (session.race_events?.name ?? "").toLowerCase().includes(query) ||
-      (sessionLabels[session.session_type] ?? session.session_type).toLowerCase().includes(query)
+      (sessionLabels[session.session_type] ?? session.session_type)
+        .toLowerCase()
+        .includes(query)
     );
   });
 
@@ -741,7 +838,10 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
             const rows = getLapRows(session.laps);
             const excluded = new Set(session.excluded_lap_indices ?? []);
             const trackLaps = rows
-              .filter(({ index, lap }) => !excluded.has(index) && lap.pitStatus === "track")
+              .filter(
+                ({ index, lap }) =>
+                  !excluded.has(index) && lap.pitStatus === "track",
+              )
               .map(({ lap }) => lap);
 
             const fastest =
@@ -844,12 +944,15 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
                 )}
 
                 {session.review_status === "rejected" && !isTest && (
-                  <p className="telemetry-analysis-note">Rejected session. Excluded from performance reports.</p>
+                  <p className="telemetry-analysis-note">
+                    Rejected session. Excluded from performance reports.
+                  </p>
                 )}
 
                 {excluded.size > 0 && (
                   <p className="telemetry-analysis-note">
-                    {excluded.size} lap(s) excluded from performance calculations.
+                    {excluded.size} lap(s) excluded from performance
+                    calculations.
                   </p>
                 )}
 
@@ -864,17 +967,20 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
                 )}
 
                 <div className="session-review-card-actions">
-                <button
-                  className="session-details-button"
-                  aria-expanded={expanded}
-                  onClick={() => setExpandedId(expanded ? null : session.id)}
-                >
-                  {expanded ? "HIDE LAP BREAKDOWN" : "VIEW LAP BREAKDOWN"}
-                </button>
+                  <button
+                    className="session-details-button"
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedId(expanded ? null : session.id)}
+                  >
+                    {expanded ? "HIDE LAP BREAKDOWN" : "VIEW LAP BREAKDOWN"}
+                  </button>
 
-                {isAdmin && session.is_test === true && (
-                  <DeleteTestSession session={session} onDeleted={removeSession} />
-                )}
+                  {isAdmin && session.is_test === true && (
+                    <DeleteTestSession
+                      session={session}
+                      onDeleted={removeSession}
+                    />
+                  )}
                 </div>
 
                 {expanded && (

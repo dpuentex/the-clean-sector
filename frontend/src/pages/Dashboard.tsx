@@ -8,6 +8,9 @@ import { useTeamMember } from "../lib/useTeamMember";
 import DashboardOverview from "../components/DashboardOverview";
 import Telemetry from "../components/Telemetry";
 import SessionHistory from "../components/SessionHistory";
+import RaceStrategy from "../components/RaceStrategy";
+import SetupLibrary from "../components/SetupLibrary";
+import TeamMembers from "../components/TeamMembers";
 
 import tcsLogo from "../assets/logos/The Clean Sector Racing Logo-1.png";
 
@@ -140,7 +143,13 @@ function Dashboard() {
                   ? "Your personal racing and practice sessions."
                   : activePage === "Team Event Data"
                     ? "Shared team testing, practice and race data."
-                    : "Team workspace"}
+                    : activePage === "Race Strategy"
+                      ? "Plan fuel, stint lengths and race stops."
+                      : activePage === "Setups"
+                        ? "Shared car setups, revisions and race approval."
+                        : activePage === "Team Members"
+                          ? "Registered team members and access roles."
+                          : "Team workspace"}
             </p>
           </div>
 
@@ -148,6 +157,12 @@ function Dashboard() {
             <DashboardOverview key={member.id} onNavigate={setActivePage} />
           ) : activePage === "Telemetry" ? (
             <Telemetry />
+          ) : activePage === "Race Strategy" ? (
+            <RaceStrategy role={member.role} />
+          ) : activePage === "Setups" ? (
+            <SetupLibrary key={member.id} role={member.role} memberId={member.id} />
+          ) : activePage === "Team Members" ? (
+            <TeamMembers key={member.id} role={member.role} memberId={member.id} />
           ) : activePage === "Solo Data" ? (
             <SessionHistory
               key={`solo-${member.id}`}
@@ -178,3 +193,4 @@ function Dashboard() {
 }
 
 export default Dashboard;
+

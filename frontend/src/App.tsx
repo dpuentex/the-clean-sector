@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Footer from "./components/Footer";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import AccountSetup from "./pages/AccountSetup";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         />
 
         <Route path="/login" element={<Login />} />
+        <Route path="/account" element={<AccountSetup />} />
         <Route path="/dashboard" element={<Dashboard />} />
       </Routes>
     </BrowserRouter>

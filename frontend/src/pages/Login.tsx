@@ -12,14 +12,28 @@ function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [resetMode, setResetMode] = useState(false);
+  const [notice, setNotice] = useState("");
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setLoading(true);
     setError("");
+    setNotice("");
 
     try {
+      if (resetMode) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin + "/account",
+        });
+        if (error) {
+          setError("Unable to request a reset right now. Try again later or contact your team admin.");
+        } else {
+          setNotice("If an account exists, a password reset link will be sent to the email address.");
+        }
+        return;
+      }
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -48,7 +62,7 @@ function Login() {
         <h1>PIT WALL.</h1>
 
         <p className="login-description">
-          Sign in to access your team workspace.
+          {resetMode ? "Request a password reset link." : "Sign in to access your team workspace."}
         </p>
 
         <form className="login-form" onSubmit={handleLogin}>
@@ -66,7 +80,7 @@ function Login() {
             />
           </div>
 
-          <div className="login-field">
+          {!resetMode && <div className="login-field">
             <label htmlFor="password">Password</label>
             <input
               id="password"
@@ -78,7 +92,7 @@ function Login() {
               required
               disabled={loading}
             />
-          </div>
+          </div>}
 
           {error && (
             <p className="login-error" role="alert">
@@ -86,8 +100,14 @@ function Login() {
             </p>
           )}
 
+          {notice && <p role="status" className="login-notice">{notice}</p>}
           <button className="login-submit" type="submit" disabled={loading}>
-            {loading ? "SIGNING IN..." : "SIGN IN"}
+            {loading ? "PLEASE WAIT..." : resetMode ? "SEND RESET LINK" : "SIGN IN"}
+          </button>
+          <button type="button" className="login-back" disabled={loading}
+            style={{ background: "transparent", border: 0, cursor: "pointer", alignSelf: "center" }}
+            onClick={() => { setResetMode((old) => !old); setError(""); setNotice(""); setPassword(""); }}>
+            {resetMode ? "Back to sign in" : "Forgot password?"}
           </button>
         </form>
 

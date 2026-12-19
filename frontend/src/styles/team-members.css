@@ -1,0 +1,37 @@
+.team-directory { display:grid; gap:20px; min-width:0; color-scheme:dark; }
+.team-directory-panel { padding:28px; background:#161616; border:1px solid #303030; min-width:0; }
+.team-directory-panel h2 { font-size:22px; font-weight:900; color:#fff; margin:0 0 12px; }
+.team-directory-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.team-directory-heading p,.team-directory-note,.team-directory-admin p { color:#a3a3a3; font-size:13px; line-height:1.65; margin:8px 0; }
+.team-directory-button { display:inline-flex; justify-content:center; align-items:center; padding:12px 16px; border:1px solid #494949; border-radius:0; background:#171717; color:#fff; font:inherit; font-size:11px; font-weight:800; letter-spacing:.08em; text-decoration:none; cursor:pointer; }
+.team-directory-button:hover:not(:disabled) { background:#252525; }
+.team-directory-button:disabled { opacity:.4; cursor:not-allowed; }
+.team-directory-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.team-directory-stats > div { display:flex; flex-direction:column; gap:12px; padding:18px; background:#111; border:1px solid #303030; min-width:0; }
+.team-directory-stats span { color:#aaa; font-size:10px; letter-spacing:.08em; }
+.team-directory-stats strong { color:#fff; font-size:27px; font-weight:900; }
+.team-directory-filters { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:14px; margin:22px 0; }
+.team-directory-filters > div { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.team-directory-filters label { color:#aaa; font-size:10px; letter-spacing:.1em; font-weight:700; }
+.team-directory-filters input,.team-directory-filters select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #3b3b3b; padding:12px; min-height:46px; border-radius:0; font:inherit; font-size:14px; color:#fff; background:#101010; }
+.team-directory-button:focus-visible,.team-directory-filters :focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.team-directory-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.team-directory-member { display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:18px; border:1px solid #303030; background:#111; min-width:0; }
+.team-directory-avatar { width:48px; height:48px; display:grid; place-items:center; flex:none; background:#232323; border:1px solid #444; color:#eee; font-size:17px; font-weight:900; }
+.team-directory-person { flex:1; min-width:100px; overflow-wrap:anywhere; }
+.team-directory-person h3 { margin:0; font-size:16px; color:#fff; }
+.team-directory-person h3 small { color:#aaa; font-size:9px; margin-left:8px; letter-spacing:.05em; }
+.team-directory-person p { color:#aaa; font-size:12px; margin:5px 0 0; }
+.team-directory-role { display:inline-block; font-size:10px; letter-spacing:.08em; font-weight:700; padding:5px 8px; border:1px solid #444; color:#bbb; }
+.team-directory-role.role-admin { color:#e4c58c; background:#282318; border-color:#5d4b2b; }
+.team-directory-role.role-driver { color:#9dcdb0; background:#18251d; border-color:#3c5544; }
+.team-directory-role.role-crew { color:#aebfe4; background:#1b2231; border-color:#3d4d6a; }
+.team-directory-permissions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.team-directory-permissions > div { border:1px solid #333; background:#111; padding:18px; }
+.team-directory-permissions h3,.team-directory-admin h3 { margin:0 0 8px; font-size:13px; color:#fff; letter-spacing:.05em; }
+.team-directory-permissions p { color:#aaa; font-size:12px; line-height:1.6; margin:0; }
+.team-directory-admin { border-top:1px solid #333; padding-top:20px; margin-top:20px; }
+.team-directory-admin .team-directory-button { margin-top:8px; }
+.team-directory-error { color:#f18e91; font-size:13px; line-height:1.6; }
+@media(max-width:1050px) { .team-directory-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .team-directory-grid,.team-directory-permissions { grid-template-columns:1fr; } }
+@media(max-width:600px) { .team-directory-panel{padding:18px;} .team-directory-filters{grid-template-columns:1fr;} }
