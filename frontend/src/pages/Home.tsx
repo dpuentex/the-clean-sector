@@ -3,9 +3,13 @@ import heroPorsche from "../assets/images/hero-porsche.png";
 import About from "../components/About";
 import UpcomingRace from "../components/UpcomingRace";
 import Drivers from "../components/Drivers";
+import Garage from "../components/Garage";
 import RaceResults from "../components/RaceResults";
+import { RaceCalendar } from "../components/RaceCalendar";
+import { useRaceCalendar } from "../lib/raceCalendar";
 
 function Home() {
+  const calendar = useRaceCalendar(true);
   return (
     <main>
       <section className="hero">
@@ -28,7 +32,11 @@ function Home() {
 
       <About />
 
-      <UpcomingRace />
+      <UpcomingRace {...calendar} />
+
+      <RaceCalendar {...calendar} />
+
+      <Garage />
 
       <Drivers />
 
@@ -38,3 +46,4 @@ function Home() {
 }
 
 export default Home;
+

@@ -1,0 +1,520 @@
+/* Native vertical scroll drives a pinned, horizontal cinematic gallery. */
+.tcs-garage {
+  --garage-bg: #0a0a0a;
+  --garage-pad: clamp(18px, 4vw, 76px);
+  color: #fff;
+  background: var(--garage-bg);
+  scroll-margin-top: 75px;
+  position: relative;
+}
+.tcs-garage,
+.tcs-garage * {
+  box-sizing: border-box;
+}
+/* Keep sticky positioning intact if Home has horizontal overflow protection. */
+main:has(> .tcs-garage) {
+  overflow: clip visible;
+}
+.tcs-garage-runway {
+  --garage-top: 0px;
+  /* 15 angle transitions and a short final hold. */
+  height: calc(100vh - var(--garage-top) + 782vh);
+  height: calc(100svh - var(--garage-top) + 782svh);
+  position: relative;
+}
+.tcs-garage-pinned {
+  position: sticky;
+  top: var(--garage-top);
+  height: calc(100vh - var(--garage-top));
+  height: calc(100svh - var(--garage-top));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto 2px;
+  overflow: hidden;
+  background: var(--garage-bg);
+  border-top: 1px solid #282828;
+}
+.tcs-garage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(13px, 2.2vh, 26px) var(--garage-pad);
+  border-bottom: 1px solid #242424;
+}
+.tcs-garage-heading-group {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(12px, 2vw, 34px);
+  flex-wrap: wrap;
+}
+.tcs-garage-header h2 {
+  font-size: clamp(25px, 3.4vw, 52px);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.tcs-garage-heading-group > span,
+.tcs-garage-livery,
+.tcs-garage-next {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #a0a0a0;
+}
+.tcs-garage-skip,
+.tcs-garage-expand {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: #f5f5f5;
+  border: 1px solid #555;
+  background: #101010c9;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tcs-garage-skip:hover,
+.tcs-garage-expand:hover {
+  background: #fff;
+  color: #111;
+}
+.tcs-garage-showcase {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #090909;
+}
+.tcs-garage-track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  will-change: transform;
+}
+.tcs-garage-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.tcs-garage-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.tcs-garage-expand {
+  position: absolute;
+  right: var(--garage-pad);
+  bottom: 15px;
+  z-index: 1;
+}
+.tcs-garage-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 31%);
+  align-items: center;
+  gap: clamp(15px, 4vw, 65px);
+  padding: clamp(12px, 2vh, 24px) var(--garage-pad);
+  background: #101010;
+  border-top: 1px solid #292929;
+}
+.tcs-garage-details {
+  min-width: 0;
+}
+.tcs-garage-details h3 {
+  margin: 5px 0 4px;
+  font-size: clamp(18px, 2.15vw, 34px);
+  line-height: 1.12;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+.tcs-garage-details p {
+  margin: 0;
+  font-size: clamp(11px, 0.95vw, 14px);
+  color: #aaa;
+  line-height: 1.35;
+}
+.tcs-garage-angle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tcs-garage-arrow {
+  height: 35px;
+  width: 40px;
+  flex: 0 0 auto;
+  border: 1px solid #444;
+  background: #151515;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+.tcs-garage-arrow:hover:not(:disabled) {
+  background: #fff;
+  color: #111;
+}
+.tcs-garage-arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.tcs-garage-angle-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #eee;
+}
+.tcs-garage-angle-text span:last-child {
+  color: #a8a8a8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.tcs-garage-angle-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 7px;
+}
+.tcs-garage-angle-selector button {
+  border: 0;
+  border-top: 2px solid #454545;
+  color: #888;
+  background: transparent;
+  padding: 6px 2px 0;
+  text-align: left;
+  font: inherit;
+  font-weight: 650;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+}
+.tcs-garage-angle-selector button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #fff;
+}
+.tcs-garage-angle-selector button:hover {
+  color: #fff;
+}
+.tcs-garage-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--garage-pad);
+  border-top: 1px solid #282828;
+  background: #101010;
+}
+.tcs-garage-liveries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 2.5vw, 40px);
+}
+.tcs-garage-liveries button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #999;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 11px 0 9px;
+  cursor: pointer;
+}
+.tcs-garage-liveries button[aria-pressed="true"] {
+  color: #fff;
+  border-color: white;
+}
+.tcs-garage-liveries button:hover {
+  color: #fff;
+}
+.tcs-garage-next {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 9px;
+}
+.tcs-garage-next strong {
+  color: #fff;
+}
+.tcs-garage-progress {
+  background: #303030;
+  overflow: hidden;
+}
+.tcs-garage-progress > div {
+  height: 100%;
+  width: 100%;
+  background: #e9e9e9;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.tcs-garage-end {
+  padding: 12px var(--garage-pad) 24px;
+  scroll-margin-top: 80px;
+}
+.tcs-garage-artwork-note {
+  color: #aaa;
+  font-size: 11px;
+  margin: 0;
+}
+.tcs-garage button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+.tcs-garage-dialog {
+  box-sizing: border-box;
+  width: min(1100px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid #444;
+  background: #111;
+  color: #fff;
+  padding: 0;
+  margin: auto;
+}
+.tcs-garage-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.88);
+}
+.tcs-garage-dialog-body {
+  padding: 20px;
+}
+.tcs-garage-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tcs-garage-dialog-header h3 {
+  font-size: clamp(17px, 2.5vw, 26px);
+  margin: 6px 0 0;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+.tcs-garage-close,
+.tcs-garage-gallery-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #4b4b4b;
+  background: #171717;
+  color: #fff;
+  padding: 11px 15px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tcs-garage-close span {
+  font-size: 18px;
+  line-height: 1;
+}
+.tcs-garage-close:hover,
+.tcs-garage-gallery-nav button:hover {
+  background: #fff;
+  color: #111;
+}
+.tcs-garage-stage {
+  height: min(56dvh, 660px);
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.tcs-garage-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tcs-garage-gallery-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 0;
+}
+.tcs-garage-gallery-nav div {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.tcs-garage-gallery-nav div span {
+  color: #aaa;
+}
+.tcs-garage-thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tcs-garage-thumbs button {
+  width: 90px;
+  height: 58px;
+  padding: 2px;
+  background: #292929;
+  border: 1px solid #555;
+  opacity: 0.65;
+  cursor: pointer;
+}
+.tcs-garage-thumbs button[aria-pressed="true"] {
+  border: 2px solid #fff;
+  opacity: 1;
+}
+.tcs-garage-thumbs button:hover {
+  opacity: 1;
+}
+.tcs-garage-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .tcs-garage-runway {
+    height: calc(100vh - var(--garage-top) + 650vh);
+    height: calc(100svh - var(--garage-top) + 650svh);
+  }
+  .tcs-garage-heading-group {
+    gap: 5px;
+    flex-direction: column;
+  }
+  .tcs-garage-header {
+    gap: 8px;
+  }
+  .tcs-garage-heading-group > span {
+    font-size: 9px;
+  }
+  .tcs-garage-console {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .tcs-garage-footer {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    gap: 0;
+    min-height: 54px;
+  }
+  .tcs-garage-liveries {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tcs-garage-liveries button {
+    font-size: 9px;
+    padding: 9px 0 6px;
+  }
+  .tcs-garage-next {
+    font-size: 8px;
+  }
+  .tcs-garage-expand {
+    bottom: 8px;
+    padding: 6px 8px;
+  }
+  .tcs-garage-dialog {
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  .tcs-garage-dialog-body {
+    padding: 12px;
+  }
+  .tcs-garage-stage {
+    height: min(48dvh, 450px);
+  }
+  .tcs-garage-gallery-nav button,
+  .tcs-garage-close {
+    padding: 10px;
+  }
+  .tcs-garage-thumbs button {
+    width: 62px;
+    height: 46px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .tcs-garage-heading-group > span,
+  .tcs-garage-details p {
+    display: none;
+  }
+  .tcs-garage-header,
+  .tcs-garage-console {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .tcs-garage-footer {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .tcs-garage-console {
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 42%);
+    gap: 12px;
+  }
+  .tcs-garage-arrow {
+    height: 26px;
+  }
+  .tcs-garage-liveries {
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcs-garage-track {
+    will-change: auto;
+    transition: none;
+  }
+}
+
+/* Responsive cinematic gallery */
+.tcs-garage-pinned {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: calc(100svh - var(--garage-top));
+}
+
+.tcs-garage-showcase {
+  flex: 0 1 auto;
+  aspect-ratio: 1672 / 941;
+  width: 100%;
+  min-height: 0;
+}
+
+.tcs-garage-track {
+  position: absolute;
+  inset: 0;
+}
+
+.tcs-garage-header,
+.tcs-garage-console,
+.tcs-garage-footer {
+  flex-shrink: 0;
+}
+
+.tcs-garage-progress {
+  flex: 0 0 2px;
+}
+
+.tcs-garage-slide img {
+  object-fit: contain;
+  object-position: center;
+}

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { eventDates, nextRace } from "../lib/raceCalendar";
+import type { CalendarFields } from "../lib/raceCalendar";
 import "../styles/setup-library.css";
 
 type Role = "admin" | "driver" | "crew";
 type SetupStatus = "candidate" | "approved" | "archived";
-type RaceEvent = { id: string; name: string; car: string; track: string; status: string };
+type RaceEvent = Pick<CalendarFields, "season" | "event_start_date" | "event_end_date"> & { id: string; name: string; car: string; track: string; status: "upcoming" | "active" | "completed" };
 type Member = { id: string; full_name: string };
 type Setup = {
   id: string;
@@ -324,9 +326,9 @@ function EventSetupLibrary({ raceEvent, role, memberId }: {
   );
 }
 
-function SetupLibrary({ role, memberId }: { role: Role; memberId: string }) {
+function SetupLibrary({ role, memberId, initialEventId }: { role: Role; memberId: string; initialEventId?: string }) {
   const [events, setEvents] = useState<RaceEvent[]>([]);
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedId, setSelectedId] = useState(initialEventId ?? "");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
@@ -336,13 +338,13 @@ function SetupLibrary({ role, memberId }: { role: Role; memberId: string }) {
       setLoading(true); setError("");
       try {
         const { data, error } = await supabase.from("race_events")
-          .select("id, name, car, track, status").order("created_at", { ascending: false });
+          .select("id, name, car, track, status, season, event_start_date, event_end_date").order("event_start_date", { ascending: true, nullsFirst: false });
         if (cancelled) return;
         if (error) throw error;
         const rows = (data ?? []) as RaceEvent[];
         setEvents(rows);
         setSelectedId((old) => rows.some((event) => event.id === old) ? old :
-          (rows.find((event) => event.status === "upcoming") ?? rows[0])?.id ?? "");
+          (nextRace(rows) ?? rows[0])?.id ?? "");
       } catch { if (!cancelled) setError("Unable to load race events."); }
       finally { if (!cancelled) setLoading(false); }
     }
@@ -357,12 +359,12 @@ function SetupLibrary({ role, memberId }: { role: Role; memberId: string }) {
         <div className="setup-field"><label htmlFor="setup-event">SELECT EVENT</label>
           <select id="setup-event" value={selectedId} disabled={loading} onChange={(event) => setSelectedId(event.target.value)}>
             <option value="">{loading ? "Loading events..." : "Select an event"}</option>
-            {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
+            {events.map((event) => <option key={event.id} value={event.id}>{event.name} · {eventDates(event)}</option>)}
           </select>
         </div>
         {error && <><p className="setup-error" role="alert">{error}</p><button type="button" className="setup-button secondary"
           onClick={() => setRefresh((old) => old + 1)}>RETRY</button></>}
-        {selected && <div className="setup-event-summary"><span>{selected.status.toUpperCase()}</span><h3>{selected.name}</h3><p>{selected.car} · {selected.track}</p></div>}
+        {selected && <div className="setup-event-summary"><span>{selected.status.toUpperCase()}</span><h3>{selected.name}</h3><p>{selected.car} · {selected.track} · {eventDates(selected)}</p></div>}
       </section>
       {selected && !loading && <EventSetupLibrary key={selected.id} raceEvent={selected} role={role} memberId={memberId} />}
     </div>
@@ -370,3 +372,4 @@ function SetupLibrary({ role, memberId }: { role: Role; memberId: string }) {
 }
 
 export default SetupLibrary;
+

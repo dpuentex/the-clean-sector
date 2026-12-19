@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { eventDates } from "../lib/raceCalendar";
+import type { CalendarFields } from "../lib/raceCalendar";
 import { readIBTMetadata } from "../lib/telemetry/ibtReader";
 import type { LapResult } from "../lib/telemetry/lapAnalyzer.worker";
 
@@ -10,7 +12,7 @@ type SessionType =
   | "event_team_practice"
   | "event_team_race";
 
-type RaceEvent = {
+type RaceEvent = Pick<CalendarFields, "season" | "event_start_date" | "event_end_date"> & {
   id: string;
   name: string;
   status: string;
@@ -51,8 +53,8 @@ function SaveSession({ file, laps }: SaveSessionProps) {
       try {
         const { data, error } = await supabase
           .from("race_events")
-          .select("id, name, status")
-          .order("created_at", { ascending: false });
+          .select("id, name, status, season, event_start_date, event_end_date")
+          .order("event_start_date", { ascending: true, nullsFirst: false });
 
         if (cancelled) return;
 
@@ -170,7 +172,7 @@ function SaveSession({ file, laps }: SaveSessionProps) {
 
             {events.map((event) => (
               <option key={event.id} value={event.id}>
-                {event.name}
+                {event.name} · {eventDates(event)}
               </option>
             ))}
           </select>
@@ -228,3 +230,4 @@ function SaveSession({ file, laps }: SaveSessionProps) {
 }
 
 export default SaveSession;
+

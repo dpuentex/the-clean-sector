@@ -1,52 +1,30 @@
 import "../styles/upcoming-race.css";
 import daytonaPorsche from "../assets/images/daytona-porsche.png";
+import { nextRace, eventDates, raceLength, daysToWeekend } from "../lib/raceCalendar";
+import type { RaceCalendarEvent } from "../lib/raceCalendar";
 
-function UpcomingRace() {
+function UpcomingRace({ events, loading, error, today }: { events: RaceCalendarEvent[]; loading: boolean; error: string; today: string }) {
+  const race = nextRace(events, today);
+  const image = race?.slug === "daytona-24h-2027" ? daytonaPorsche : null;
+  const days = daysToWeekend(race?.event_start_date ?? null, today);
   return (
-    <section className="upcoming-race" id="racing">
-      <img
-        src={daytonaPorsche}
-        alt="The Clean Sector Porsche 911 GT3 R at Daytona"
-        className="race-image"
-      />
-
-      <div className="race-overlay"></div>
-
+    <section className={`upcoming-race ${image ? "" : "race-no-image"}`} id="racing">
+      {image && <><img src={image} alt="Illustrative artwork of The Clean Sector Porsche 911 GT3 R at Daytona" className="race-image" /><div className="race-overlay"></div></>}
       <div className="race-content">
-        <p className="race-label">NEXT RACE — JANUARY 2027</p>
-
-        <h2>
-          24 HOURS OF
-          <br />
-          DAYTONA.
-        </h2>
-
-        <p className="race-description">
-          After finishing P6 in our endurance debut at Spa, The Clean Sector
-          takes on its next challenge at Daytona International Speedway.
-        </p>
-
-        <div className="race-details">
-          <div>
-            <span>MACHINE</span>
-            <h3>Porsche 911 GT3 R (992)</h3>
-          </div>
-
-          <div>
-            <span>LINEUP</span>
-            <h3>5 Drivers</h3>
-          </div>
-
-          <div>
-            <span>DURATION</span>
-            <h3>24 Hours</h3>
-          </div>
-        </div>
-
-        <p className="race-status">
-          <span className="status-dot"></span>
-          TEAM PREPARATIONS UNDERWAY
-        </p>
+        <p className="race-label">{race?.status === "active" ? "CURRENT RACE" : "NEXT RACE"}{race ? ` — ${eventDates(race)}` : ""}</p>
+        {loading ? <h2>LOADING RACE...</h2> : error ? <><h2>RACE CALENDAR.</h2><p className="race-description">Race information is temporarily unavailable.</p></> : !race ? <><h2>NO UPCOMING RACES.</h2><p className="race-description">Check the season calendar for race results.</p></> : (
+          <>
+            <h2>{race.name.toUpperCase()}.</h2>
+            <p className="race-description">{race.track}</p>
+            <div className="race-details">
+              <div><span>MACHINE</span><h3>{race.car}</h3></div>
+              <div><span>EVENT WEEKEND</span><h3>{eventDates(race)}</h3></div>
+              <div><span>{race.distance_km != null ? "DISTANCE" : "DURATION"}</span><h3>{raceLength(race)}</h3></div>
+            </div>
+            <p className="race-status"><span className="status-dot"></span>{race.status === "active" ? "RACE ACTIVE" : days == null ? "TEAM PREPARATIONS UNDERWAY" : days === 0 ? "EVENT WEEKEND" : `${days} DAYS UNTIL EVENT WEEKEND`}</p>
+          </>
+        )}
+        <p className="race-status"><a href="#calendar" style={{color: "inherit"}}>VIEW RACE CALENDAR →</a></p>
       </div>
     </section>
   );

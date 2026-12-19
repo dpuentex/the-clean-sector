@@ -7,6 +7,8 @@ import DriverPerformance from "./DriverPerformance";
 import "../styles/telemetry.css";
 import "../styles/event-library.css";
 import "../styles/session-review.css";
+import { eventDates, raceLength } from "../lib/raceCalendar";
+import type { CalendarFields } from "../lib/raceCalendar";
 
 type SessionType =
   | "general_race"
@@ -18,14 +20,14 @@ type SessionType =
 type SessionHistoryProps = {
   scope: "personal" | "team";
   memberId: string;
+  initialEventId?: string;
 };
 
-type RaceEvent = {
+type RaceEvent = CalendarFields & {
   id: string;
   name: string;
   track: string;
   car: string;
-  duration_hours: number;
   status: "upcoming" | "active" | "completed";
 };
 
@@ -405,12 +407,13 @@ function DeleteTestSession({
   );
 }
 
-function SessionHistory({ scope, memberId }: SessionHistoryProps) {
+function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps) {
   const [sessions, setSessions] = useState<SavedSession[]>([]);
   const [events, setEvents] = useState<RaceEvent[]>([]);
   const [drivers, setDrivers] = useState<TeamDriver[]>([]);
 
-  const [selectedEventId, setSelectedEventId] = useState("");
+  const [selectedEventId, setSelectedEventId] = useState(scope === "team" ? initialEventId ?? "" : "");
+  const [seasonFilter, setSeasonFilter] = useState("all");
   const [selectedDriverId, setSelectedDriverId] = useState("all");
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -459,8 +462,8 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
       try {
         const { data, error } = await supabase
           .from("race_events")
-          .select("id, name, track, car, duration_hours, status")
-          .order("created_at", { ascending: false });
+          .select("id, name, track, car, duration_hours, status, season, event_start_date, event_end_date, distance_km")
+          .order("event_start_date", { ascending: true, nullsFirst: false });
 
         if (cancelled) return;
 
@@ -659,6 +662,7 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
           <div>
             <h2>RACE EVENTS.</h2>
             <p>Select an event to access its telemetry.</p>
+            <label className="tcs-calendar-controls">Season <select value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)}><option value="all">All seasons</option>{Array.from(new Set(events.flatMap(e => e.season == null ? [] : [e.season]))).sort((a,b) => b-a).map(year => <option key={year} value={year}>{year}</option>)}</select></label>
           </div>
         </div>
 
@@ -669,7 +673,7 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
         )}
 
         <div className="event-library-grid">
-          {events.map((event) => (
+          {events.filter(event => seasonFilter === "all" || String(event.season) === seasonFilter).map((event) => (
             <button
               className="event-folder"
               key={event.id}
@@ -686,10 +690,11 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
               <h3>{event.name.toUpperCase()}.</h3>
 
               <p>{event.car}</p>
+              <p>{eventDates(event)}</p>
 
               <div className="event-folder-footer">
                 <span>{event.track}</span>
-                <strong>{event.duration_hours}H</strong>
+                <strong>{raceLength(event)}</strong>
               </div>
             </button>
           ))}
@@ -722,7 +727,8 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
 
               <div className="event-detail-meta">
                 <span>{selectedEvent.track}</span>
-                <span>{selectedEvent.duration_hours}H</span>
+                <span>{eventDates(selectedEvent)}</span>
+                <span>{raceLength(selectedEvent)}</span>
               </div>
             </div>
           )}
@@ -1001,3 +1007,4 @@ function SessionHistory({ scope, memberId }: SessionHistoryProps) {
 }
 
 export default SessionHistory;
+

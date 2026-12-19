@@ -12,7 +12,8 @@ function Navbar() {
       <nav className="navbar-links">
         <Link to="/">Home</Link>
         <a href="#team">Team</a>
-        <a href="#racing">Racing</a>
+        <a href="/#calendar">Racing</a>
+        <a href="/#garage">Garage</a>
         <a href="#media">Media</a>
       </nav>
 
@@ -24,3 +25,4 @@ function Navbar() {
 }
 
 export default Navbar;
+

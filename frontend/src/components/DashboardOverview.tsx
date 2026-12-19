@@ -1,20 +1,12 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { eventDates, raceLength, nextRace } from "../lib/raceCalendar";
+import type { RaceCalendarEvent } from "../lib/raceCalendar";
 
 import daytonaImage from "../assets/images/daytona-porsche.png";
 import spaImage from "../assets/images/spa-porsche-cup-black.png";
 
-type RaceEvent = {
-  id: string;
-  name: string;
-  slug: string;
-  track: string;
-  car: string;
-  duration_hours: number;
-  status: "upcoming" | "active" | "completed";
-  finish_position: number | null;
-  start_at: string | null;
-};
+type RaceEvent = RaceCalendarEvent & { start_at: string | null };
 
 type DashboardOverviewProps = {
   onNavigate: (page: string) => void;
@@ -33,9 +25,9 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
         const { data, error } = await supabase
           .from("race_events")
           .select(
-            "id, name, slug, track, car, duration_hours, status, finish_position, start_at",
+            "id, name, slug, track, car, duration_hours, status, finish_position, start_at, season, event_start_date, event_end_date, distance_km",
           )
-          .order("created_at", { ascending: true });
+          .order("event_start_date", { ascending: true, nullsFirst: false });
 
         if (cancelled) return;
 
@@ -62,17 +54,11 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
     };
   }, []);
 
-  const upcomingRace =
-    races.find((race) => race.status === "active") ??
-    races
-      .filter((race) => race.status === "upcoming")
-      .sort((a, b) =>
-        (a.start_at ?? "9999").localeCompare(b.start_at ?? "9999"),
-      )[0];
+  const upcomingRace = nextRace(races);
 
   const lastRace = races
     .filter((race) => race.status === "completed")
-    .sort((a, b) => (b.start_at ?? "").localeCompare(a.start_at ?? ""))[0];
+    .sort((a, b) => (b.season ?? 0) - (a.season ?? 0) || (b.event_end_date ?? b.start_at ?? "").localeCompare(a.event_end_date ?? a.start_at ?? ""))[0];
 
   function getRaceImage(slug: string) {
     if (slug === "daytona-24h-2027") return daytonaImage;
@@ -118,7 +104,7 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
 
             <h2>{upcomingRace.name.toUpperCase()}.</h2>
 
-            <p>{upcomingRace.car}</p>
+            <p>{upcomingRace.car} · {eventDates(upcomingRace)}</p>
           </div>
         </section>
       ) : (
@@ -137,7 +123,7 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
         <div className="dashboard-stat">
           <span>RACE DURATION</span>
 
-          <h2>{upcomingRace ? `${upcomingRace.duration_hours}H` : "—"}</h2>
+          <h2>{upcomingRace ? raceLength(upcomingRace) : "—"}</h2>
         </div>
 
         <div className="dashboard-stat">
@@ -183,6 +169,7 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
         <h2>TEAM OPERATIONS.</h2>
 
         <div className="dashboard-tools-grid">
+          <button onClick={() => onNavigate("Race Calendar")}><h3>Race Calendar</h3><p>View the season schedule and open event tools.</p></button>
           <button onClick={() => onNavigate("Telemetry")}>
             <h3>Telemetry</h3>
             <p>Upload and analyze driving sessions.</p>
@@ -219,3 +206,4 @@ function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
 }
 
 export default DashboardOverview;
+

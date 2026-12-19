@@ -4,14 +4,15 @@ import DriverStintPlanner from "./DriverStintPlanner";
 import DriverAvailability, { useEventAvailability } from "./DriverAvailability";
 import type { AvailabilityState } from "./DriverAvailability";
 import "../styles/race-strategy.css";
+import { eventDates, raceLength, nextRace } from "../lib/raceCalendar";
+import type { CalendarFields } from "../lib/raceCalendar";
 
-type RaceEvent = {
+type RaceEvent = CalendarFields & {
   id: string;
   name: string;
   track: string;
   car: string;
-  duration_hours: number;
-  status: string;
+  status: "upcoming" | "active" | "completed";
 };
 
 type SavedSession = {
@@ -449,7 +450,7 @@ function SavedStrategyLibrary({ eventId, canManage, inputs, plan, onLoad, availa
   );
 }
 
-function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
+function RaceStrategy({ role, initialEventId }: { role: "admin" | "driver" | "crew"; initialEventId?: string }) {
   const [events, setEvents] = useState<RaceEvent[]>([]);
   const [eventId, setEventId] = useState("");
   const availability = useEventAvailability(eventId);
@@ -471,16 +472,16 @@ function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
     async function loadEvents() {
       try {
         const { data, error } = await supabase.from("race_events")
-          .select("id, name, track, car, duration_hours, status")
-          .order("created_at", { ascending: false });
+          .select("id, name, track, car, duration_hours, status, season, event_start_date, event_end_date, distance_km")
+          .order("event_start_date", { ascending: true, nullsFirst: false });
         if (cancelled) return;
         if (error) throw error;
         const rows = (data ?? []) as RaceEvent[];
         setEvents(rows);
-        const initial = rows.find((event) => event.status === "upcoming") ?? rows[0];
+        const initial = rows.find((event) => event.id === initialEventId) ?? nextRace(rows) ?? rows[0];
         if (initial) {
           setEventId(initial.id);
-          setInputs((old) => ({ ...old, hours: String(initial.duration_hours) }));
+          setInputs((old) => ({ ...old, hours: initial.duration_hours == null ? "" : String(initial.duration_hours) }));
         }
       } catch {
         if (!cancelled) setEventsError("Unable to load race events. Manual planning is still available.");
@@ -490,7 +491,7 @@ function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
     }
     void loadEvents();
     return () => { cancelled = true; };
-  }, []);
+  }, [initialEventId]);
 
   useEffect(() => {
     if (!eventId) return;
@@ -535,7 +536,7 @@ function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
     setEventId(id);
     setBasis("");
     setShowSchedule(false);
-    setInputs({ ...initialInputs, hours: event ? String(event.duration_hours) : "" });
+    setInputs({ ...initialInputs, hours: event?.duration_hours == null ? "" : String(event.duration_hours) });
   }
 
   function changeInput(key: keyof ScenarioInputs, value: string) {
@@ -573,7 +574,7 @@ function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
 
   const fields: { key: keyof ScenarioInputs; label: string; placeholder: string;
     min?: number; max?: number; step?: string; helper: string }[] = [
-    { key: "hours", label: "Race duration (hours)", placeholder: "24", min: 0.01, max: 48, step: "any", helper: "Defaults to the selected event." },
+    { key: "hours", label: "Race duration (hours)", placeholder: "24", min: 0.01, max: 48, step: "any", helper: "Defaults to the selected event when known; enter a planning estimate for distance or unconfirmed races." },
     { key: "pace", label: "Average lap time", placeholder: "1:46.500", helper: "m:ss.sss or seconds." },
     { key: "burn", label: "Fuel consumption (L/lap)", placeholder: "3.50", min: 0.001, step: "any", helper: "Measured average at your planned pace." },
     { key: "tank", label: "Usable tank limit (L)", placeholder: "Enter event limit", min: 0.001, step: "any", helper: "Use the actual in-sim event fuel limit." },
@@ -591,15 +592,15 @@ function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
           <select id="strategy-event" value={eventId} disabled={eventsLoading}
             onChange={(event) => selectEvent(event.target.value)}>
             <option value="">{eventsLoading ? "Loading events..." : "Custom / manual plan"}</option>
-            {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
+            {events.map((event) => <option key={event.id} value={event.id}>{event.name} · {eventDates(event)}</option>)}
           </select>
         </div>
         {eventsError && <p role="alert" className="strategy-error">{eventsError}</p>}
         {selectedEvent && (
           <div className="strategy-event-details">
             <div><small>{selectedEvent.status.toUpperCase()}</small><h3>{selectedEvent.name}</h3>
-              <p>{selectedEvent.car} · {selectedEvent.track}</p></div>
-            <strong>{selectedEvent.duration_hours}H</strong>
+              <p>{selectedEvent.car} · {selectedEvent.track} · {eventDates(selectedEvent)}</p></div>
+            <strong>{raceLength(selectedEvent)}</strong>
           </div>
         )}
       </div>
@@ -715,3 +716,4 @@ function RaceStrategy({ role }: { role: "admin" | "driver" | "crew" }) {
 }
 
 export default RaceStrategy;
+

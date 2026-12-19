@@ -11,6 +11,8 @@ import SessionHistory from "../components/SessionHistory";
 import RaceStrategy from "../components/RaceStrategy";
 import SetupLibrary from "../components/SetupLibrary";
 import TeamMembers from "../components/TeamMembers";
+import TeamRaceCalendar from "../components/RaceCalendar";
+import type { CalendarDestination } from "../components/RaceCalendar";
 
 import tcsLogo from "../assets/logos/The Clean Sector Racing Logo-1.png";
 
@@ -18,6 +20,7 @@ import "../styles/dashboard.css";
 
 const navigation = [
   "Overview",
+  "Race Calendar",
   "Telemetry",
   "Solo Data",
   "Race Strategy",
@@ -31,6 +34,9 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activePage, setActivePage] = useState("Overview");
+  const [calendarEventId, setCalendarEventId] = useState<string | undefined>();
+  function navigate(page: string) { setCalendarEventId(undefined); setActivePage(page); }
+  function openCalendarEvent(page: CalendarDestination, id: string) { setCalendarEventId(id); setActivePage(page); }
 
   const {
     member,
@@ -101,7 +107,7 @@ function Dashboard() {
               key={item}
               className={activePage === item ? "active" : ""}
               aria-current={activePage === item ? "page" : undefined}
-              onClick={() => setActivePage(item)}
+              onClick={() => navigate(item)}
             >
               {item}
             </button>
@@ -139,7 +145,9 @@ function Dashboard() {
             <p>
               {activePage === "Overview"
                 ? `Welcome back, ${member.full_name.split(" ")[0]}.`
-                : activePage === "Solo Data"
+                : activePage === "Race Calendar"
+                  ? "Season schedule and event-specific team planning."
+                  : activePage === "Solo Data"
                   ? "Your personal racing and practice sessions."
                   : activePage === "Team Event Data"
                     ? "Shared team testing, practice and race data."
@@ -154,13 +162,15 @@ function Dashboard() {
           </div>
 
           {activePage === "Overview" ? (
-            <DashboardOverview key={member.id} onNavigate={setActivePage} />
+            <DashboardOverview key={member.id} onNavigate={navigate} />
+          ) : activePage === "Race Calendar" ? (
+            <TeamRaceCalendar onOpenEvent={openCalendarEvent} />
           ) : activePage === "Telemetry" ? (
             <Telemetry />
           ) : activePage === "Race Strategy" ? (
-            <RaceStrategy role={member.role} />
+            <RaceStrategy key={calendarEventId ?? "default"} role={member.role} initialEventId={calendarEventId} />
           ) : activePage === "Setups" ? (
-            <SetupLibrary key={member.id} role={member.role} memberId={member.id} />
+            <SetupLibrary key={calendarEventId ?? member.id} role={member.role} memberId={member.id} initialEventId={calendarEventId} />
           ) : activePage === "Team Members" ? (
             <TeamMembers key={member.id} role={member.role} memberId={member.id} />
           ) : activePage === "Solo Data" ? (
@@ -171,7 +181,8 @@ function Dashboard() {
             />
           ) : activePage === "Team Event Data" ? (
             <SessionHistory
-              key={`team-${member.id}`}
+              key={`team-${member.id}-${calendarEventId ?? "default"}`}
+              initialEventId={calendarEventId}
               scope="team"
               memberId={member.id}
             />
@@ -181,7 +192,7 @@ function Dashboard() {
 
               <p>This section is under development.</p>
 
-              <button onClick={() => setActivePage("Overview")}>
+              <button onClick={() => navigate("Overview")}>
                 Return to overview
               </button>
             </section>
@@ -193,4 +204,5 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
 
