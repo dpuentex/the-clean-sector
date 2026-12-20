@@ -8,15 +8,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: linear-gradient(125deg, #241c33, #151419 65%);
-  border-color: #67577f;
+  background: linear-gradient(125deg, #1f1f1f, #151515 65%);
+  border-color: #5d5d5d;
 }
 .rd-tag,
 .rd-result span {
   font-size: 11px;
   letter-spacing: 0.12em;
   font-weight: 700;
-  color: #cab7fa;
+  color: #dadada;
   text-transform: uppercase;
 }
 .rd-hero h2 {
@@ -54,7 +54,7 @@
 .rd-scroll th,
 .rd-scroll td {
   padding: 13px 10px;
-  border-bottom: 1px solid #39343f;
+  border-bottom: 1px solid #363636;
   vertical-align: top;
 }
 .rd-scroll thead th {
@@ -70,13 +70,13 @@
   margin-top: 3px;
 }
 .rd-scroll td:last-child {
-  color: #d9cdf0;
+  color: #ececec;
 }
 .rd-confirm {
   display: grid;
   gap: 10px;
-  border: 1px solid #4b4059;
-  background: #1d1927;
+  border: 1px solid #444444;
+  background: #1b1b1b;
   padding: 15px;
   margin: 16px 0;
 }
@@ -104,12 +104,12 @@
 .rd-distribution {
   display: flex;
   height: 13px;
-  background: #292630;
+  background: #272727;
   overflow: hidden;
   margin: 18px 0 4px;
 }
 .rd-driver-color-0 {
-  background: #aa92e4;
+  background: #e2e2e2;
 }
 .rd-driver-color-1 {
   background: #6cbba5;
@@ -142,7 +142,7 @@
   border-bottom: 1px solid var(--rc-line);
 }
 .rd-note-row strong {
-  color: #c6aeff;
+  color: #d3d3d3;
   font-variant-numeric: tabular-nums;
 }
 .rd-links {

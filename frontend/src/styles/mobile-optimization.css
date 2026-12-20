@@ -28,8 +28,8 @@
     gap: 0;
     padding: max(8px, env(safe-area-inset-top)) 14px 8px;
     border: 0;
-    border-bottom: 1px solid #37333f;
-    background: #101012;
+    border-bottom: 1px solid #353535;
+    background: #101010;
     box-shadow: 0 6px 18px #0005;
     overflow: auto;
     overscroll-behavior-y: contain;
@@ -59,15 +59,15 @@
     gap: 12px;
     min-height: 44px;
     padding: 10px 14px;
-    background: #1e1929;
-    border-color: #514564;
-    color: #eee5ff;
+    background: #1b1b1b;
+    border-color: #4a4a4a;
+    color: #e9e9e9;
     font-size: 12px;
   }
   .pit-workflow .pit-mobile-toggle[aria-expanded="true"] {
-    background: #dcd0ff;
-    color: #17111f;
-    border-color: #dcd0ff;
+    background: #f0f0f0;
+    color: #131313;
+    border-color: #f0f0f0;
   }
   .pit-workflow .pit-nav {
     display: none;
@@ -112,7 +112,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    border-top: 1px solid #35323c;
+    border-top: 1px solid #333333;
     margin-top: 10px;
   }
   .pit-workflow .dashboard-sidebar-bottom :is(a, button) {
@@ -122,8 +122,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #17151a;
-    border: 1px solid #35323c;
+    background: #161616;
+    border: 1px solid #333333;
   }
   .pit-workflow .dashboard-main {
     min-width: 0;
@@ -235,7 +235,7 @@
     min-width: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-color: #76668a #1b1920;
+    scrollbar-color: #6c6c6c #1a1a1a;
   }
   .pit-workflow
     :is(
@@ -280,9 +280,9 @@
     min-height: 0;
   }
   .pit-workflow .rc-center .rc-tabs button[aria-pressed="true"]:hover {
-    color: #121016;
-    background: #dcd0ff;
-    border-color: #dcd0ff;
+    color: #111111;
+    background: #f0f0f0;
+    border-color: #f0f0f0;
   }
 }
 
@@ -489,8 +489,8 @@
   }
 
   .pit-workflow .pit-nav-group button {
-    background: #19181d;
-    border: 1px solid #302d37;
+    background: #191919;
+    border: 1px solid #2e2e2e;
     font-size: 12px;
     min-height: 44px;
     padding: 10px;
@@ -501,7 +501,7 @@
   }
 
   .pit-workflow .pit-nav-group button.active {
-    background: #292237;
-    border-left: 3px solid #b49aff;
+    background: #252525;
+    border-left: 3px solid #c1c1c1;
   }
 }

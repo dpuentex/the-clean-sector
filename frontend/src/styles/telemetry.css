@@ -241,7 +241,7 @@
 }
 
 .telemetry-lap-table .fastest-lap {
-  color: #c084fc;
+  color: #b18aff;
   font-weight: 800;
 }
 
@@ -638,3 +638,15 @@
     border-top: 1px solid #333333;
   }
 }
+
+
+/* Readable session headings; original file stays in recording details. */
+.session-card-header .tcs-session-title{font-size:clamp(19px,2.1vw,26px);line-height:1.18;overflow-wrap:anywhere;margin:8px 0 5px}
+.session-card-header .tcs-session-car{font-size:13px;color:#d0d0d0;line-height:1.5;margin:0 0 6px}
+.session-card-header .tcs-session-meta{font-size:12px;color:#a5a5a5;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.tcs-recording-details{margin:14px 0;border:1px solid #353535;padding:12px 14px;color:#bcbcbc;font-size:12px}
+.tcs-recording-details summary{cursor:pointer;font-weight:600;color:#e5e5e5}
+.tcs-recording-details dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:12px 0 0;line-height:1.5}
+.tcs-recording-details dt{color:#a3a3a3}
+.tcs-recording-details dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:480px){.tcs-recording-details dl{grid-template-columns:1fr;gap:4px}.tcs-recording-details dd+dt{margin-top:7px}}

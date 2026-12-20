@@ -14,8 +14,8 @@
   display: grid;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #54485f;
-  background: #1b1721;
+  border: 1px solid #4c4c4c;
+  background: #191919;
 }
 .sc-evidence-status {
   border-left: 3px solid #bf9b66;
@@ -51,13 +51,13 @@
   display: grid;
   gap: 10px;
   padding: clamp(14px, 2vw, 24px);
-  background: #121117;
-  border: 1px solid #50465d;
+  background: #121212;
+  border: 1px solid #4a4a4a;
   min-width: 0;
 }
 .sc-revision-B {
-  border-color: #8d77b4;
-  background: linear-gradient(145deg, #261e36, #141219);
+  border-color: #808080;
+  background: linear-gradient(145deg, #212121, #131313);
 }
 .sc-revision span {
   font-size: 11px;
@@ -67,7 +67,7 @@
   text-transform: uppercase;
 }
 .sc-revision .sc-id {
-  color: #d2c1ec;
+  color: #e2e2e2;
 }
 .sc-revision h4 {
   font-size: 17px;
@@ -87,7 +87,7 @@
   min-width: 550px;
 }
 .sc-delta {
-  color: #dacaff;
+  color: #ebebeb;
   font-weight: 700;
 }
 .sc-samples {

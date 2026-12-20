@@ -1,9 +1,9 @@
 .rc-center {
-  --rc-bg: #151419;
-  --rc-line: #39363f;
-  --rc-purple: #b39af4;
-  --rc-muted: #aaa7b1;
-  color: #f5f3f8;
+  --rc-bg: #151515;
+  --rc-line: #373737;
+  --rc-purple: #c0c0c0;
+  --rc-muted: #a8a8a8;
+  color: #f4f4f4;
   display: grid;
   gap: 24px;
   min-width: 0;
@@ -29,7 +29,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c0bbc8;
+  color: #bdbdbd;
   min-width: 0;
 }
 .rc-center input,
@@ -40,8 +40,8 @@
   padding: 12px 14px;
   border: 1px solid var(--rc-line);
   border-radius: 0;
-  background: #121116;
-  color: #f5f3f8;
+  background: #121212;
+  color: #f4f4f4;
   font: inherit;
   font-size: 14px;
   font-weight: 400;
@@ -52,9 +52,9 @@
   resize: vertical;
 }
 .rc-center button {
-  background: #19171f;
+  background: #181818;
   border: 1px solid var(--rc-line);
-  color: #f5f3f8;
+  color: #f4f4f4;
   padding: 12px 16px;
   font: inherit;
   font-size: 13px;
@@ -64,7 +64,7 @@
 }
 .rc-center button:hover:not(:disabled) {
   border-color: var(--rc-purple);
-  background: #262136;
+  background: #242424;
 }
 .rc-center button:disabled {
   opacity: 0.45;
@@ -81,9 +81,9 @@
   flex-wrap: wrap;
 }
 .rc-tabs button[aria-pressed="true"] {
-  color: #121016;
-  background: #dcd0ff;
-  border-color: #dcd0ff;
+  color: #111111;
+  background: #f0f0f0;
+  border-color: #f0f0f0;
 }
 .rc-body {
   display: grid;
@@ -96,8 +96,8 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 18px 20px;
-  background: linear-gradient(115deg, #211a30, #16151b 65%);
-  border: 1px solid #514664;
+  background: linear-gradient(115deg, #1d1d1d, #161616 65%);
+  border: 1px solid #4b4b4b;
 }
 .rc-toolbar p,
 .rc-panel p {
@@ -112,7 +112,7 @@
   letter-spacing: 0.12em;
 }
 .rc-mode-test {
-  color: #c7b4ff;
+  color: #c7c7c7;
 }
 .rc-mode-race {
   color: #ffd18c;
@@ -132,11 +132,11 @@
   gap: 10px;
 }
 .rc-metrics article:first-child {
-  border-color: #766397;
-  background: linear-gradient(135deg, #211b30, #151419);
+  border-color: #6b6b6b;
+  background: linear-gradient(135deg, #1e1e1e, #151515);
 }
 .rc-metrics span {
-  color: #bcb7c5;
+  color: #b9b9b9;
   font-size: 11px;
   letter-spacing: 0.08em;
   font-weight: 700;
@@ -181,12 +181,12 @@
   gap: 12px;
 }
 .rc-form button[type="submit"] {
-  background: #dcd0ff;
-  color: #151119;
-  border-color: #dcd0ff;
+  background: #f0f0f0;
+  color: #121212;
+  border-color: #f0f0f0;
 }
 .rc-form button[type="submit"]:hover:not(:disabled) {
-  color: #fff;
+  color: #111;
 }
 .rc-center .rc-error {
   border: 1px solid #98535e;
@@ -215,7 +215,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #121116;
+  background: #121212;
 }
 .rc-stint > div {
   display: grid;
@@ -226,7 +226,7 @@
 .rc-stint b {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  color: #d6c8fa;
+  color: #e9e9e9;
 }
 .rc-panel-head {
   display: flex;
@@ -257,7 +257,7 @@
   min-width: 0;
 }
 .rc-log-time strong {
-  color: #cebbff;
+  color: #dedede;
   font-variant-numeric: tabular-nums;
 }
 .rc-entry-copy p {
@@ -293,3 +293,6 @@
     gap: 8px;
   }
 }
+
+.rc-tabs button[aria-pressed="true"]:hover:not(:disabled){background:#fff;color:#111;border-color:#fff}
+.rc-form button[type="submit"]:hover:not(:disabled){background:#fff;color:#111;border-color:#fff}

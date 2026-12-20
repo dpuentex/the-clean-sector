@@ -22,7 +22,7 @@ type Props = {
   onAssign: (numbers: number[], driver: string) => Promise<void>;
 };
 
-const COLORS = ["#a78bfa", "#65dca2", "#e9c85c", "#71b8f5", "#f697b6", "#f39c68", "#71d4df", "#bacd82"];
+const COLORS = ["#e2e2e2", "#65dca2", "#e9c85c", "#71b8f5", "#f697b6", "#f39c68", "#71d4df", "#bacd82"];
 const LABELS: Record<Status, string> = {
   unassigned: "Unassigned", unknown: "Availability unknown", no_start: "Race start not set",
   available: "Available", conflict: "Outside availability",

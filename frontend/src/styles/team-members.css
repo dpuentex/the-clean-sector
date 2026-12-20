@@ -36,23 +36,23 @@
 @media(max-width:1050px) { .team-directory-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .team-directory-grid,.team-directory-permissions { grid-template-columns:1fr; } }
 @media(max-width:600px) { .team-directory-panel{padding:18px;} .team-directory-filters{grid-template-columns:1fr;} }
 
-.team-onboarding { border-color:#4b415e; background:linear-gradient(135deg,#1c1924,#161616 60%); }
+.team-onboarding { border-color:#454545; background:linear-gradient(135deg,#1a1a1a,#161616 60%); }
 .team-onboarding-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px; }
-.team-onboarding-steps article { background:#121116; border:1px solid #39343e; padding:18px; }
-.team-onboarding-steps span { display:block; font-size:22px; color:#b9a2fc; font-weight:800; font-variant-numeric:tabular-nums; margin-bottom:10px; }
-.team-onboarding h3 { font-size:15px; font-weight:800; color:#f4f1fa; margin:0 0 8px; }
-.team-onboarding p { font-size:13px; color:#b4afb9; line-height:1.6; }
-.team-onboarding-form { padding:22px; margin-top:18px; border:1px solid #423c49; background:#141318; }
+.team-onboarding-steps article { background:#121212; border:1px solid #363636; padding:18px; }
+.team-onboarding-steps span { display:block; font-size:22px; color:#c7c7c7; font-weight:800; font-variant-numeric:tabular-nums; margin-bottom:10px; }
+.team-onboarding h3 { font-size:15px; font-weight:800; color:#f2f2f2; margin:0 0 8px; }
+.team-onboarding p { font-size:13px; color:#b1b1b1; line-height:1.6; }
+.team-onboarding-form { padding:22px; margin-top:18px; border:1px solid #3e3e3e; background:#141414; }
 .team-onboarding-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:20px 0; }
-.team-onboarding-grid label { display:grid; gap:8px; min-width:0; color:#bdb7c6; font-size:11px; font-weight:800; letter-spacing:.07em; }
-.team-onboarding-grid input,.team-onboarding-grid select,.team-onboarding-result textarea { width:100%; min-width:0; box-sizing:border-box; background:#111015; color:#f4f1fa; border:1px solid #4b4553; border-radius:0; padding:12px; font:inherit; font-size:14px; letter-spacing:normal; font-weight:400; }
-.team-onboarding-check { display:flex; align-items:flex-start; gap:10px; color:#d2cdd9; font-size:13px; line-height:1.6; }
-.team-onboarding-check input { flex:none; accent-color:#b69af4; margin-top:4px; }
+.team-onboarding-grid label { display:grid; gap:8px; min-width:0; color:#b9b9b9; font-size:11px; font-weight:800; letter-spacing:.07em; }
+.team-onboarding-grid input,.team-onboarding-grid select,.team-onboarding-result textarea { width:100%; min-width:0; box-sizing:border-box; background:#111111; color:#f2f2f2; border:1px solid #474747; border-radius:0; padding:12px; font:inherit; font-size:14px; letter-spacing:normal; font-weight:400; }
+.team-onboarding-check { display:flex; align-items:flex-start; gap:10px; color:#cfcfcf; font-size:13px; line-height:1.6; }
+.team-onboarding-check input { flex:none; accent-color:#c0c0c0; margin-top:4px; }
 .team-onboarding-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
-.team-onboarding .team-onboarding-primary:not(:disabled) { color:#14111b; background:#dcd0ff; border-color:#dcd0ff; }
-.team-onboarding .team-onboarding-primary:hover:not(:disabled) { color:#14111b; background:#eee7ff; }
-.team-onboarding :focus-visible { outline:2px solid #b69af4; outline-offset:3px; }
-.team-onboarding-result { border-top:1px solid #423c49; margin-top:20px; padding-top:12px; }
+.team-onboarding .team-onboarding-primary:not(:disabled) { color:#121212; background:#f0f0f0; border-color:#f0f0f0; }
+.team-onboarding .team-onboarding-primary:hover:not(:disabled) { color:#121212; background:#eaeaea; }
+.team-onboarding :focus-visible { outline:2px solid #c0c0c0; outline-offset:3px; }
+.team-onboarding-result { border-top:1px solid #3e3e3e; margin-top:20px; padding-top:12px; }
 .team-onboarding-result textarea { resize:vertical; font:12px/1.5 monospace; }
 .team-onboarding-warning { background:#211e17; border-left:3px solid #dbb778; padding:15px 18px; margin-top:18px; }
 .team-onboarding-warning strong { color:#e5c58d; font-size:14px; }

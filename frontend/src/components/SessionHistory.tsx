@@ -3,6 +3,7 @@ import { EventSetupLibrary } from "./SetupLibrary";
 import SavedTracePanel from "./SavedTracePanel";
 import SetupLinkControl from "./SetupLinkControl";
 import "../styles/unified-workspace.css";
+import { recordingDisplay } from "../lib/recordingDisplay";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { LapResult } from "../lib/telemetry/lapAnalyzer.worker";
@@ -645,8 +646,10 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
 
   const filteredSessions = sessions.filter((session) => {
     const query = search.trim().toLowerCase();
+    const display = recordingDisplay(session.file_name);
 
     return (
+      (display ? [display.track, display.car, display.recorded].join(" ").toLowerCase().includes(query) : false) ||
       session.file_name.toLowerCase().includes(query) ||
       (session.team_members?.full_name ?? "").toLowerCase().includes(query) ||
       (session.race_events?.name ?? "").toLowerCase().includes(query) ||
@@ -904,6 +907,7 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
             const isTest =
               session.is_test ||
               session.file_name === "TCS-SYNTHETIC-test-session.ibt";
+            const display = isTest ? null : recordingDisplay(session.file_name);
 
             return (
               <article className="session-history-card" key={session.id}>
@@ -913,14 +917,12 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
                       {sessionLabels[session.session_type]}
                     </span>
 
-                    <h3>{session.file_name}</h3>
-
-                    <p>
+                    <h3 className="tcs-session-title">{isTest ? "Synthetic test recording" : display?.track ?? "Telemetry recording"}</h3>
+                    {display && <p className="tcs-session-car">{display.car}</p>}
+                    <p className="tcs-session-meta">
                       {session.team_members?.full_name ?? "Team member"}
-
                       {" · "}
-
-                      {new Date(session.created_at).toLocaleString()}
+                      {display ? "Recorded " + display.recorded : "Uploaded " + new Date(session.created_at).toLocaleString()}
                     </p>
                   </div>
 
@@ -1019,6 +1021,13 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
                   )}
                 </div>
 
+                {expanded && <details className="tcs-recording-details">
+                  <summary>Recording details</summary>
+                  <dl>
+                    <dt>Original file</dt><dd>{session.file_name}</dd>
+                    <dt>Uploaded</dt><dd>{new Date(session.created_at).toLocaleString()}</dd>
+                  </dl>
+                </details>}
                 {expanded && <div className="tcs-workspace-tabs" aria-label="Session details">
                   <button type="button" aria-pressed={detailTab==="laps"} onClick={()=>setDetailTab("laps")}>LAP ANALYSIS</button>
                   <button type="button" aria-pressed={detailTab==="trace"} onClick={()=>setDetailTab("trace")}>TRACE LAB</button>

@@ -1,23 +1,25 @@
 .tcs-workspace-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #333;margin:18px 0 22px;}
-.tcs-workspace-tabs button,.tcs-workspace-button{background:#141419;color:#d2cfd6;border:1px solid #3b3842;padding:12px 17px;font-family:inherit;line-height:1.35;font-size:11px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.tcs-workspace-tabs button,.tcs-workspace-button{background:#141414;color:#d0d0d0;border:1px solid #393939;padding:12px 17px;font-family:inherit;line-height:1.35;font-size:11px;font-weight:700;letter-spacing:.06em;cursor:pointer}
 .tcs-workspace-tabs button{border-bottom:2px solid transparent}
-.tcs-workspace-tabs button[aria-pressed="true"]{color:#eee5ff;background:#252033;border-bottom-color:#b39af9}
-.tcs-workspace-button:hover:not(:disabled),.tcs-workspace-tabs button:hover{border-color:#ae97f2;color:white}
+.tcs-workspace-tabs button[aria-pressed="true"]{color:#e9e9e9;background:#222222;border-bottom-color:#f5d522}
+.tcs-workspace-button:hover:not(:disabled),.tcs-workspace-tabs button:hover{border-color:#bcbcbc;color:white}
 .tcs-workspace-button:disabled{opacity:.45;cursor:not-allowed}
-.tcs-workspace-panel{background:#151518;border:1px solid #303037;padding:24px;margin:18px 0;color:#ededf2}
+.tcs-workspace-panel{background:#151515;border:1px solid #313131;padding:24px;margin:18px 0;color:#ededed}
 .tcs-workspace-panel h2,.tcs-workspace-panel h3{margin:0 0 10px}
-.tcs-workspace-panel p,.tcs-workspace-attach p{color:#aaa7af;font-size:13px;line-height:1.6;margin:8px 0}
+.tcs-workspace-panel p,.tcs-workspace-attach p{color:#a8a8a8;font-size:13px;line-height:1.6;margin:8px 0}
 .tcs-workspace-heading,.tcs-workspace-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.tcs-workspace-field,.tcs-setup-form label{display:flex;flex-direction:column;gap:8px;margin:12px 0;font-size:11px;font-weight:700;letter-spacing:.08em;color:#b9b6c2}
-.tcs-workspace-field select,.tcs-workspace-panel input:not([type="checkbox"]),.tcs-workspace-panel select,.tcs-workspace-panel textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #3a3842;background:#111116;color:#eee;font:inherit;box-sizing:border-box;letter-spacing:0}
+.tcs-workspace-field,.tcs-setup-form label{display:flex;flex-direction:column;gap:8px;margin:12px 0;font-size:11px;font-weight:700;letter-spacing:.08em;color:#b8b8b8}
+.tcs-workspace-field select,.tcs-workspace-panel input:not([type="checkbox"]),.tcs-workspace-panel select,.tcs-workspace-panel textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #393939;background:#111111;color:#eee;font:inherit;box-sizing:border-box;letter-spacing:0}
 .tcs-workspace-panel textarea{resize:vertical;min-height:76px}
 .tcs-setup-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 .tcs-full{grid-column:1/-1}
-.tcs-workspace-check{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.5;margin:14px 0;color:#d2ced8}
-.tcs-workspace-check input{accent-color:#b69afa;flex:none}
-.tcs-workspace-attach{background:#111116;border:1px solid #3a3842;padding:16px;margin-top:14px;overflow-wrap:anywhere}
-.tcs-personal-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid #34323a;padding:18px 0;overflow-wrap:anywhere}
-.tcs-personal-row h3 span{font-size:12px;color:#b69afa;margin-left:8px}
+.tcs-workspace-check{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.5;margin:14px 0;color:#d0d0d0}
+.tcs-workspace-check input{accent-color:#c1c1c1;flex:none}
+.tcs-workspace-attach{background:#111111;border:1px solid #393939;padding:16px;margin-top:14px;overflow-wrap:anywhere}
+.tcs-personal-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid #333333;padding:18px 0;overflow-wrap:anywhere}
+.tcs-personal-row h3 span{font-size:12px;color:#c1c1c1;margin-left:8px}
 .tcs-personal-setups [role="alert"]{color:#f5a3a5}
 .tcs-personal-setups [role="status"]{color:#a6dfbc}
 @media(max-width:700px){.tcs-setup-form,.tcs-personal-row{grid-template-columns:minmax(0,1fr)}.tcs-workspace-panel{padding:16px}}
+
+.tcs-workspace-tabs button[aria-pressed="true"]{border-bottom-color:transparent;background:linear-gradient(#222,#222) padding-box,linear-gradient(90deg,#f5d522 0 33.333%,#78d536 33.333% 66.666%,#8950e8 66.666% 100%) border-box}
