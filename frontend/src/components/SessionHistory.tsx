@@ -1,8 +1,14 @@
+import PersonalSetups from "./PersonalSetups";
+import { EventSetupLibrary } from "./SetupLibrary";
+import SavedTracePanel from "./SavedTracePanel";
+import SetupLinkControl from "./SetupLinkControl";
+import "../styles/unified-workspace.css";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { LapResult } from "../lib/telemetry/lapAnalyzer.worker";
 
 import DriverPerformance from "./DriverPerformance";
+import TelemetryAnalysis, { SessionChartPreview } from "./TelemetryAnalysis";
 
 import "../styles/telemetry.css";
 import "../styles/event-library.css";
@@ -43,6 +49,9 @@ type SavedSession = {
   member_id: string;
   race_event_id: string | null;
   file_name: string;
+  file_size_bytes: number;
+  tick_rate: number;
+  record_count: number;
   session_type: SessionType;
   created_at: string;
   review_status: string;
@@ -209,6 +218,7 @@ function SessionLapBreakdown({ session, canReview, onSaved }: BreakdownProps) {
           </p>
         </div>
       )}
+      <SessionChartPreview session={{ ...session, excluded_lap_indices: excluded }} />
       <div className="telemetry-table-wrapper">
         <table className="telemetry-lap-table">
           <thead>
@@ -416,6 +426,8 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
   const [seasonFilter, setSeasonFilter] = useState("all");
   const [selectedDriverId, setSelectedDriverId] = useState("all");
 
+  const [workspaceTab, setWorkspaceTab] = useState<"sessions" | "setups">("sessions");
+  const [detailTab, setDetailTab] = useState<"laps" | "trace" | "setup">("laps");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -541,6 +553,9 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
             member_id,
             race_event_id,
             file_name,
+            file_size_bytes,
+            tick_rate,
+            record_count,
             session_type,
             created_at,
             review_status,
@@ -606,6 +621,7 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
   }, [scope, memberId, selectedEventId, selectedDriverId, category]);
 
   function openEvent(eventId: string) {
+    setWorkspaceTab("sessions");
     setSessions([]);
     setSearch("");
     setCategory("all");
@@ -617,6 +633,7 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
   }
 
   function closeEvent() {
+    setWorkspaceTab("sessions");
     setSelectedEventId("");
     setSelectedDriverId("all");
     setSessions([]);
@@ -661,7 +678,7 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
         <div className="session-history-header">
           <div>
             <h2>RACE EVENTS.</h2>
-            <p>Select an event to access its telemetry.</p>
+            <p>Select an event to access its telemetry and setups.</p>
             <label className="tcs-calendar-controls">Season <select value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)}><option value="all">All seasons</option>{Array.from(new Set(events.flatMap(e => e.season == null ? [] : [e.season]))).sort((a,b) => b-a).map(year => <option key={year} value={year}>{year}</option>)}</select></label>
           </div>
         </div>
@@ -703,6 +720,17 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
     );
   }
 
+  const roleValue = drivers.find(d => d.id === memberId)?.role;
+  const role = roleValue === "admin" || roleValue === "crew" ? roleValue : "driver";
+  const workspaceTabs = <div className="tcs-workspace-tabs" aria-label="Data workspace">
+    <button type="button" aria-pressed={workspaceTab==="sessions"} onClick={()=>setWorkspaceTab("sessions")}>SESSIONS & ANALYSIS</button>
+    <button type="button" aria-pressed={workspaceTab==="setups"} onClick={()=>setWorkspaceTab("setups")}>{isPersonal?"MY SETUPS":"EVENT SETUPS"}</button>
+  </div>;
+  if(workspaceTab==="setups") return <section className="session-history">
+    {!isPersonal&&<button className="event-back-button" onClick={closeEvent}>← ALL RACE EVENTS</button>}
+    {workspaceTabs}
+    {isPersonal?<PersonalSetups memberId={memberId}/>:selectedEvent&&<EventSetupLibrary key={selectedEvent.id} raceEvent={selectedEvent} memberId={memberId} role={role}/>}
+  </section>;
   // SESSION HISTORY
 
   return (
@@ -735,6 +763,7 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
         </>
       )}
 
+      {workspaceTabs}
       <div className="session-history-header">
         <div>
           <h2>
@@ -830,6 +859,7 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
         </div>
       ) : (
         <>
+          <TelemetryAnalysis key={scope + ":" + selectedEventId + ":" + selectedDriverId + ":" + category} sessions={filteredSessions} scope={scope} />
           {!isPersonal && <DriverPerformance sessions={filteredSessions} />}
 
           {filteredSessions.length === 0 && (
@@ -976,9 +1006,9 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
                   <button
                     className="session-details-button"
                     aria-expanded={expanded}
-                    onClick={() => setExpandedId(expanded ? null : session.id)}
+                    onClick={() => {setDetailTab("laps");setExpandedId(expanded ? null : session.id);}}
                   >
-                    {expanded ? "HIDE LAP BREAKDOWN" : "VIEW LAP BREAKDOWN"}
+                    {expanded ? "CLOSE SESSION" : "OPEN SESSION"}
                   </button>
 
                   {isAdmin && session.is_test === true && (
@@ -989,7 +1019,14 @@ function SessionHistory({ scope, memberId, initialEventId }: SessionHistoryProps
                   )}
                 </div>
 
-                {expanded && (
+                {expanded && <div className="tcs-workspace-tabs" aria-label="Session details">
+                  <button type="button" aria-pressed={detailTab==="laps"} onClick={()=>setDetailTab("laps")}>LAP ANALYSIS</button>
+                  <button type="button" aria-pressed={detailTab==="trace"} onClick={()=>setDetailTab("trace")}>TRACE LAB</button>
+                  <button type="button" aria-pressed={detailTab==="setup"} onClick={()=>setDetailTab("setup")}>SESSION SETUP</button>
+                </div>}
+                {expanded && detailTab==="trace" && <SavedTracePanel key={session.id} session={session} memberId={memberId} peers={sessions.filter(p=>p.id!==session.id && p.session_type===session.session_type && (isPersonal || (p.race_event_id===session.race_event_id && p.review_status==="verified" && !p.is_test && session.review_status==="verified" && !session.is_test)))}/>}
+                {expanded && detailTab==="setup" && <SetupLinkControl key={session.id} sessionId={session.id} ownerId={session.member_id} memberId={memberId} eventId={session.race_event_id}/>}
+                {expanded && detailTab==="laps" && (
                   <SessionLapBreakdown
                     key={session.id + ":" + (session.reviewed_at ?? "pending")}
                     session={session}

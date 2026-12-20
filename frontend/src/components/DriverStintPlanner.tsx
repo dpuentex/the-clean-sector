@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import StintTimeline from "./StintTimeline";
 import { supabase } from "../lib/supabase";
 import { availabilityStatus } from "./DriverAvailability";
 import type { AvailabilityState } from "./DriverAvailability";
@@ -194,8 +195,6 @@ function DriverStintPlanner({ strategyId, strategyName, stints, canManage, avail
     availabilityStatus(availability.windows, assignments[stint.number] ?? "",
       raceStartAt, stint.start, stint.end, availability.ready),
   ]));
-  const conflicts = [...statuses.values()].filter((status) => status === "conflict").length;
-  const unknown = [...statuses.values()].filter((status) => status === "unknown" || status === "no_start").length;
   const statusLabels = {
     unassigned: "—", available: "Available", conflict: "Outside window",
     unknown: "Unknown", no_start: "Set race start",
@@ -345,15 +344,9 @@ function DriverStintPlanner({ strategyId, strategyName, stints, canManage, avail
             Show local date and time in the stint schedule
           </label>}
         </section>
-        <div className="strategy-stats strategy-assignment-stats">
-          <div className="strategy-stat"><span>ASSIGNED STINTS</span><strong>{stints.length - summary.unassigned} / {stints.length}</strong></div>
-          <div className="strategy-stat"><span>UNASSIGNED STINTS</span><strong>{summary.unassigned}</strong><small>{clock(summary.unassignedSeconds)} driving time</small></div>
-          <div className="strategy-stat"><span>PLANNED DRIVING TIME</span><strong>{clock(summary.totalSeconds)}</strong><small>Excludes modeled pit loss</small></div>
-        </div>
-        <div className="strategy-availability-checks">
-          <div><span>AVAILABILITY CONFLICTS</span><strong className={conflicts ? "strategy-availability-conflict" : ""}>{availability.ready && raceStartAt ? conflicts : "—"}</strong></div>
-          <div><span>ASSIGNED STINTS WITHOUT CONFIRMATION</span><strong>{unknown}</strong></div>
-        </div>
+        <StintTimeline stints={stints} drivers={drivers} names={driverNames} assignments={assignments}
+          statuses={statuses} availability={availability} raceStartAt={raceStartAt}
+          showLocalTimes={showLocalTimes} canManage={canManage} busy={busy} onAssign={saveAssignments} />
         {!availability.ready ? <p className="strategy-note">Availability is not loaded. Refresh availability or schedule to check assignments.</p>
           : !raceStartAt ? <p className="strategy-note">Save a race start time to compare assignments with submitted availability.</p>
           : <p className="strategy-note">A conflict means the full driving stint is not covered by submitted windows. Unknown means availability has not been submitted. Assignments remain editable; warnings do not block saving.</p>}

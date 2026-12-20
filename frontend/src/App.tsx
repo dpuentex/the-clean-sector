@@ -6,10 +6,12 @@ import Footer from "./components/Footer";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import AccountSetup from "./pages/AccountSetup";
+import SiteMotion from "./components/SiteMotion";
 
 function App() {
   return (
     <BrowserRouter>
+      <SiteMotion />
       <Routes>
         <Route
           path="/"

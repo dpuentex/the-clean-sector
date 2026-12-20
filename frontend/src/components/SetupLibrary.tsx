@@ -1,3 +1,4 @@
+import PersonalSetups from "./PersonalSetups";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { eventDates, nextRace } from "../lib/raceCalendar";
@@ -48,7 +49,7 @@ function safeDownloadName(name: string) {
   return /\.sto$/i.test(clean) && clean.length > 4 ? clean : "setup.sto";
 }
 
-function EventSetupLibrary({ raceEvent, role, memberId }: {
+export function EventSetupLibrary({ raceEvent, role, memberId }: {
   raceEvent: RaceEvent;
   role: Role;
   memberId: string;
@@ -326,7 +327,7 @@ function EventSetupLibrary({ raceEvent, role, memberId }: {
   );
 }
 
-function SetupLibrary({ role, memberId, initialEventId }: { role: Role; memberId: string; initialEventId?: string }) {
+function TeamSetupLibrary({ role, memberId, initialEventId }: { role: Role; memberId: string; initialEventId?: string }) {
   const [events, setEvents] = useState<RaceEvent[]>([]);
   const [selectedId, setSelectedId] = useState(initialEventId ?? "");
   const [loading, setLoading] = useState(true);
@@ -371,5 +372,10 @@ function SetupLibrary({ role, memberId, initialEventId }: { role: Role; memberId
   );
 }
 
-export default SetupLibrary;
+export default function SetupLibrary(props: { role: Role; memberId: string; initialEventId?: string; scope?: "personal" | "team" }) {
+  const [tab,setTab] = useState<"personal"|"team">(props.initialEventId ? "team" : "personal");
+  if (props.scope === "team") return <TeamSetupLibrary {...props} />;
+  if (props.scope === "personal") return <PersonalSetups memberId={props.memberId} />;
+  return <><div className="tcs-workspace-tabs" aria-label="Setup libraries"><button type="button" aria-pressed={tab==="personal"} onClick={()=>setTab("personal")}>MY SETUPS</button><button type="button" aria-pressed={tab==="team"} onClick={()=>setTab("team")}>TEAM SETUPS</button></div>{tab==="personal"?<PersonalSetups memberId={props.memberId}/>:<TeamSetupLibrary {...props}/>}</>;
+}
 

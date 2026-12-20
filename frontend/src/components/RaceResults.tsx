@@ -1,93 +1,123 @@
+import { useState } from "react";
 import "../styles/race-results.css";
 import spaPorsche from "../assets/images/spa-porsche-cup-black.png";
+import { eventDates, raceLength, useRaceCalendar } from "../lib/raceCalendar";
+import type { RaceCalendarEvent } from "../lib/raceCalendar";
+import { getRaceArtwork } from "../lib/raceArtwork";
 
-const results = [
-  {
-    id: "spa-12h-2026",
-    event: "12 Hours of Spa",
-    circuit: "Circuit de Spa-Francorchamps",
-    date: "November 2026",
-    car: "Porsche 911 GT3 Cup (992.2)",
-    start: "Pit Lane",
-    finish: "P6",
-    duration: "12 Hours",
-    drivers: 4,
-    status: "Finished",
-    image: spaPorsche,
-    description: "From the pit lane to P6 in our endurance racing debut.",
-  },
+// Existing, previously public result; used only while the calendar is unavailable.
+const debut: RaceCalendarEvent = {
+  id: "spa-12h-2026", slug: "spa-12h-2026",
+  name: "12 Hours of Spa", track: "Circuit de Spa-Francorchamps",
+  car: "Porsche 911 GT3 Cup (992.2)", status: "completed",
+  finish_position: 6, season: 2026, event_start_date: null,
+  event_end_date: null, duration_hours: 12, distance_km: null,
+};
+
+const debutDrivers = [
+  "Diego Puente", "Gerardo Mendoza", "Alexander Kingston", "Evan Hollingshead",
 ];
 
-function RaceResults() {
+const isDebut = (event: RaceCalendarEvent) => event.slug === debut.slug;
+const finish = (event: RaceCalendarEvent) =>
+  event.finish_position != null && event.finish_position > 0 ? `P${event.finish_position}` : "—";
+const dateLabel = (event: RaceCalendarEvent) =>
+  isDebut(event) && !event.event_start_date ? "November 2026" : eventDates(event);
+
+export default function RaceResults() {
+  const { events, loading, error, reload } = useRaceCalendar(true);
+  const [season, setSeason] = useState("all");
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+
+  const completed = (loading || error ? [debut] : events.filter(e => e.status === "completed"))
+    .slice().sort((a, b) => (b.season ?? 0) - (a.season ?? 0) ||
+      (b.event_start_date ?? "").localeCompare(a.event_start_date ?? "") || a.name.localeCompare(b.name));
+  const years = Array.from(new Set(completed.flatMap(e => e.season == null ? [] : [e.season])));
+  const filter = season === "all" || years.some(y => String(y) === season) ? season : "all";
+  const visible = completed.filter(e => filter === "all" || String(e.season) === filter);
+  const selected = visible.find(e => e.slug === selectedSlug) ?? visible[0];
+  const art = selected ? isDebut(selected)
+    ? { src: spaPorsche, alt: "The Clean Sector Porsche 911 GT3 Cup at Spa" }
+    : getRaceArtwork(selected) : undefined;
+
   return (
-    <section className="race-results" id="results">
-      <div className="results-header">
-        <h2>RACE RESULTS.</h2>
-        <p>Our journey through competitive sim racing.</p>
-      </div>
+    <section className="race-results" id="results" aria-labelledby="history-heading">
+      <header className="results-header">
+        <div>
+          <h2 id="history-heading">OUR RACING HISTORY.</h2>
+          <p>From our first endurance race to every finish that follows.</p>
+        </div>
+        <label className="history-filter">
+          <span>Season</span>
+          <select value={filter} onChange={e => { setSeason(e.target.value); setSelectedSlug(null); }}>
+            <option value="all">All seasons</option>
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </label>
+      </header>
 
-      <div className="results-list">
-        {results.map((result) => (
-          <article className="result-card" key={result.id}>
-            <div className="result-image-container">
-              <img
-                src={result.image}
-                alt={`The Clean Sector Porsche at ${result.event}`}
-                className="result-image"
-                loading="lazy"
-              />
-              <div className="result-image-overlay"></div>
-            </div>
+      {loading && <p className="history-notice" role="status">Updating race archive…</p>}
+      {error && <div className="history-notice" role="status">
+        Showing our original published Spa result. The live archive is unavailable.
+        <button type="button" onClick={reload}>Retry</button>
+      </div>}
 
-            <div className="result-content">
-              <div className="result-top">
-                <span className="result-date">{result.date}</span>
-
-                <span className="result-status">
-                  <span className="result-status-dot"></span>
-                  {result.status}
+      {selected ? (
+        <div className="history-layout">
+          <div className="history-timeline" aria-label="Completed races">
+            {visible.map(event => (
+              <button key={event.slug} type="button" className="history-entry"
+                aria-pressed={selected.slug === event.slug}
+                onClick={() => setSelectedSlug(event.slug)}>
+                <span className="history-point" aria-hidden="true" />
+                <span className="history-entry-copy">
+                  <small>{dateLabel(event)}</small>
+                  <strong>{event.name}</strong>
+                  {isDebut(event) && <span>Endurance debut</span>}
                 </span>
+                <b>{finish(event)}</b>
+              </button>
+            ))}
+          </div>
+
+          <article className="result-card history-feature" aria-live="polite">
+            <div className="history-stage" key={selected.slug}>
+              {art && <img className="history-art" src={art.src} alt={art.alt}
+                loading="lazy" decoding="async" />}
+              <div className="history-shade" aria-hidden="true" />
+              {isDebut(selected) && <div className="history-milestone">FIRST TEAM EVENT</div>}
+              <div className="history-title">
+                {isDebut(selected) && <span className="history-series">Creventic 992 Endurance Cup</span>}
+                <h3>{selected.name}</h3>
+                <p>{selected.track}</p>
               </div>
-
-              <div className="result-main">
-                <div className="result-information">
-                  <h3>{result.event}</h3>
-                  <p>{result.circuit}</p>
-                  <p>{result.car}</p>
-                </div>
-
-                <div className="result-position">
-                  <strong>{result.finish}</strong>
-                  <span>FINISH</span>
-                </div>
+              <div className="history-finish">
+                <strong>{finish(selected)}</strong>
+                <span>{finish(selected) === "—" ? "RESULT NOT RECORDED" : "FINISH"}</span>
               </div>
-
-              <div className="result-details">
+              {art && <span className="history-art-caption">Illustrative race artwork</span>}
+            </div>
+            <div className="history-info">
+              <dl className="history-facts">
+                <div><dt>Car</dt><dd>{selected.car}</dd></div>
+                <div><dt>Race length</dt><dd>{raceLength(selected)}</dd></div>
+                {isDebut(selected) && <div><dt>Start</dt><dd>Pit lane</dd></div>}
+              </dl>
+              {isDebut(selected) && <div className="history-debut">
                 <div>
-                  <span>START</span>
-                  <h4>{result.start}</h4>
+                  <h4>Where it all began.</h4>
+                  <p>Our first endurance event as The Clean Sector. We started from the pits and brought the Porsche Cup home at Spa{finish(selected) !== "—" ? ` in ${finish(selected)}.` : "."}</p>
                 </div>
-
-                <div>
-                  <span>DURATION</span>
-                  <h4>{result.duration}</h4>
+                <div className="history-lineup">
+                  <h4>Driver lineup</h4>
+                  <ul>{debutDrivers.map(name => <li key={name}>{name}</li>)}</ul>
                 </div>
-
-                <div>
-                  <span>DRIVERS</span>
-                  <h4>{result.drivers}</h4>
-                </div>
-              </div>
-
-              <p className="result-description">{result.description}</p>
-
-              <p className="result-image-caption">Illustrative race artwork</p>
+              </div>}
             </div>
           </article>
-        ))}
-      </div>
+        </div>
+      ) : <p className="history-notice">No completed races have been published for this season yet.</p>}
+      <a className="history-calendar-link" href="#calendar">View race calendar <span aria-hidden="true">↗</span></a>
     </section>
   );
 }
-
-export default RaceResults;

@@ -1,0 +1,48 @@
+/* Pit Wall shell only — existing analysis and strategy panels keep their own styling. */
+.pit-workflow {--pit-accent:#b49aff;grid-template-columns:230px minmax(0,1fr)}
+.pit-workflow .dashboard-sidebar {padding:21px 13px 18px;background:#101012;gap:12px}
+.pit-sidebar-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pit-workflow .dashboard-logo {padding:6px 12px 10px}
+.pit-workflow .dashboard-logo img {max-width:150px;margin:auto}
+.pit-workflow .pit-nav {display:flex;flex-direction:column;gap:15px}
+.pit-nav-group {display:grid;gap:3px}
+.pit-nav-group h2 {font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#a8a4b1;font-weight:700;margin:0 0 4px;padding:0 12px;line-height:1.3}
+.pit-workflow .pit-nav button {font-size:13px;line-height:1.25;padding:11px 12px;min-height:38px;color:#b6b4bf;border:1px solid transparent;border-left:3px solid transparent}
+.pit-workflow .pit-nav button.active {background:linear-gradient(90deg,#272037,#1d1a24);border-left-color:var(--pit-accent);color:#f4eeff}
+.pit-workflow .pit-nav button:hover:not(.active) {background:#1b1a20;color:white}
+.pit-workflow .dashboard-sidebar-bottom {gap:12px;padding:14px 12px 0;margin-top:auto}
+.pit-workflow .dashboard-sidebar-bottom a {display:flex;justify-content:space-between;gap:8px}
+.pit-breadcrumb {display:flex;align-items:center;gap:10px;color:#a9a4b5;font-size:12px}
+.pit-breadcrumb button {color:#e0d9ed;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.pit-breadcrumb button:hover {color:var(--pit-accent)}
+.pit-page-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:22px}
+.pit-page-heading>div:first-child {min-width:0}
+.pit-page-heading h1:focus {outline:none}
+.pit-page-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.pit-page-actions button,.pit-mobile-toggle {font:inherit;font-size:12px;font-weight:650;background:#19171d;color:#f0e9fa;border:1px solid #45404e;padding:11px 13px;cursor:pointer;white-space:nowrap}
+.pit-page-actions button:hover,.pit-mobile-toggle:hover {border-color:var(--pit-accent);background:#262035}
+.pit-workflow :is(.pit-nav button,.pit-page-actions button,.pit-mobile-toggle,.pit-breadcrumb button):focus-visible {outline:2px solid var(--pit-accent);outline-offset:2px}
+.pit-mobile-toggle {display:none}
+@media(max-width:1200px) {
+  .pit-workflow {grid-template-columns:205px minmax(0,1fr)}
+  .pit-workflow .dashboard-sidebar {padding:18px 10px}
+  .pit-page-heading {align-items:flex-start;flex-direction:column;gap:14px}
+  .pit-page-actions {justify-content:flex-start}
+}
+@media(max-width:760px) {
+  .pit-workflow {grid-template-columns:minmax(0,1fr)}
+  .pit-workflow .dashboard-sidebar {padding:15px 16px;gap:12px}
+  .pit-workflow .dashboard-logo {padding:0}
+  .pit-workflow .dashboard-logo img {max-width:105px}
+  .pit-mobile-toggle {display:inline-flex;align-items:center;gap:10px}
+  .pit-mobile-toggle span {font-size:17px}
+  .pit-workflow .pit-nav {display:none}
+  .pit-workflow .pit-nav.is-open {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .pit-workflow .pit-nav button {text-align:left;min-height:42px}
+  .pit-workflow .dashboard-sidebar-bottom {margin:0;padding:10px 0 0}
+  .pit-workflow .dashboard-content {padding:22px 14px 40px}
+  .pit-page-actions button {white-space:normal;line-height:1.3}
+}
+@media(max-width:360px) {
+  .pit-workflow .pit-nav.is-open {grid-template-columns:1fr}
+}

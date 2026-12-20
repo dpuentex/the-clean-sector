@@ -1,7 +1,9 @@
+import "../styles/unified-workspace.css";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { eventDates } from "../lib/raceCalendar";
 import type { CalendarFields } from "../lib/raceCalendar";
+import { processTrace, storeTrace } from "../lib/telemetry/savedTraces";
 import { readIBTMetadata } from "../lib/telemetry/ibtReader";
 import type { LapResult } from "../lib/telemetry/lapAnalyzer.worker";
 
@@ -29,6 +31,8 @@ function SaveSession({ file, laps }: SaveSessionProps) {
   const [eventId, setEventId] = useState("");
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [traceEnabled, setTraceEnabled] = useState(true);
+  const [progress, setProgress] = useState("");
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const [eventsError, setEventsError] = useState("");
@@ -90,7 +94,11 @@ function SaveSession({ file, laps }: SaveSessionProps) {
     try {
       const metadata = await readIBTMetadata(file);
 
+      const auth = await supabase.auth.getUser();
+      if (auth.error || !auth.data.user) throw new Error("Sign in before saving.");
+      const id = crypto.randomUUID();
       const { error } = await supabase.from("telemetry_sessions").insert({
+        id,
         session_type: sessionType,
         race_event_id: isEventSession ? eventId : null,
         file_name: file.name,
@@ -105,6 +113,17 @@ function SaveSession({ file, laps }: SaveSessionProps) {
       }
 
       setSaved(true);
+      if (traceEnabled) {
+        try {
+          setProgress("Processing trace data...");
+          const trace = await processTrace(file, p => setProgress("Processing trace data · " + p + "%"));
+          setProgress("Saving compressed traces...");
+          await storeTrace(auth.data.user.id, id, trace);
+          setProgress("Lap traces saved.");
+        } catch {
+          setProgress("Session summary saved. Trace upload failed; attach the original recording in session history.");
+        }
+      }
     } catch (error) {
       setError(
         error instanceof Error
@@ -197,6 +216,8 @@ function SaveSession({ file, laps }: SaveSessionProps) {
         </p>
       )}
 
+      <label className="tcs-workspace-check"><input type="checkbox" checked={traceEnabled} disabled={saving || saved} onChange={e => setTraceEnabled(e.target.checked)} /> Save processed lap traces for replay and comparison</label>
+      {progress && <p role="status">{progress}</p>}
       <button
         className="telemetry-save-button"
         disabled={!canSave}
@@ -211,7 +232,7 @@ function SaveSession({ file, laps }: SaveSessionProps) {
 
       {saved && (
         <p className="telemetry-success" role="status">
-          Session saved successfully.
+          Session saved. Open {isEventSession ? "Team Event Data and select its event" : "Solo Data"} to analyze it.
         </p>
       )}
 
@@ -223,7 +244,7 @@ function SaveSession({ file, laps }: SaveSessionProps) {
 
       <p className="telemetry-analysis-note">
         Sessions are saved as unverified analysis results. Original telemetry
-        files remain on your computer.
+        files remain on your computer. Only processed traces are uploaded when enabled.
       </p>
     </section>
   );
