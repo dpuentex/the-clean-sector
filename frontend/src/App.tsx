@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import AccountSetup from "./pages/AccountSetup";
 import SiteMotion from "./components/SiteMotion";
+import "./styles/mobile-optimization.css";
 
 function App() {
   return (

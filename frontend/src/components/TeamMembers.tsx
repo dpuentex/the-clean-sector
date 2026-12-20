@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { TeamMember } from "../lib/useTeamMember";
 import "../styles/team-members.css";
+import TeamOnboarding from "./TeamOnboarding";
 
 const roles = { admin: "Admin", driver: "Driver", crew: "Crew" } as const;
 
@@ -42,7 +43,7 @@ function TeamMembers({ role, memberId }: { role: TeamMember["role"]; memberId: s
     <div className="team-directory">
       <section className="team-directory-panel">
         <div className="team-directory-heading">
-          <div><h2>TEAM ROSTER.</h2><p>Approved profiles with access to Pit Wall.</p></div>
+          <div><h2>TEAM ROSTER.</h2><p>Registered profiles visible to your account.</p></div>
           <button type="button" className="team-directory-button" disabled={loading}
             onClick={() => { setLoading(true); setRevision((old) => old + 1); }}>REFRESH</button>
         </div>
@@ -79,19 +80,14 @@ function TeamMembers({ role, memberId }: { role: TeamMember["role"]; memberId: s
       </section>
       <section className="team-directory-panel">
         <h2>ACCESS ROLES.</h2>
+        <p className="team-directory-note">Intended workspace access. Actual permissions depend on the database and storage policies.</p>
         <div className="team-directory-permissions">
           <div><h3>DRIVER</h3><p>Submit telemetry and setup candidates, manage personal availability, and view team event plans.</p></div>
-          <div><h3>CREW</h3><p>Manage shared race strategies, stint assignments, driver availability and setup approvals.</p></div>
+          <div><h3>CREW</h3><p>Manage shared race strategies, stint assignments, setup approvals and race-control logs.</p></div>
           <div><h3>ADMIN</h3><p>Manage race planning and setup approvals, verify event telemetry, and administer accounts through Supabase.</p></div>
         </div>
-        {role === "admin" && (
-          <div className="team-directory-admin">
-            <h3>ACCOUNT ONBOARDING</h3>
-            <p>For beta, invitations and account changes are handled in Supabase. An authentication account must have a corresponding team profile before it can open Pit Wall.</p>
-            <a className="team-directory-button" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">OPEN SUPABASE</a>
-          </div>
-        )}
       </section>
+      {role === "admin" && <TeamOnboarding members={members} ready={!loading && !error} onRefresh={() => { setLoading(true); setRevision(old => old + 1); }} />}
     </div>
   );
 }

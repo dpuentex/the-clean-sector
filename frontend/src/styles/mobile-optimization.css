@@ -1,0 +1,507 @@
+/* The Clean Sector — compact viewport refinements. Desktop stays unchanged. */
+@media (max-width: 900px) {
+  .dashboard.pit-workflow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+  }
+  .pit-workflow .dashboard-sidebar {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 45;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    max-height: 84vh;
+    max-height: 84dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+    border: 0;
+    border-bottom: 1px solid #37333f;
+    background: #101012;
+    box-shadow: 0 6px 18px #0005;
+    overflow: auto;
+    overscroll-behavior-y: contain;
+  }
+  .pit-workflow .pit-sidebar-head {
+    flex: none;
+    min-height: 50px;
+    gap: 8px;
+  }
+  .pit-workflow .dashboard-logo {
+    padding: 0;
+    flex: 0 1 112px;
+    min-width: 0;
+  }
+  .pit-workflow .dashboard-logo img {
+    display: block;
+    width: 100%;
+    max-width: 106px;
+    height: 48px;
+    object-fit: contain;
+    margin: 0;
+  }
+  .pit-workflow .pit-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 14px;
+    background: #1e1929;
+    border-color: #514564;
+    color: #eee5ff;
+    font-size: 12px;
+  }
+  .pit-workflow .pit-mobile-toggle[aria-expanded="true"] {
+    background: #dcd0ff;
+    color: #17111f;
+    border-color: #dcd0ff;
+  }
+  .pit-workflow .pit-nav {
+    display: none;
+    min-height: 0;
+    margin: 0;
+  }
+  .pit-workflow .pit-nav.is-open {
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 13px 10px;
+    padding: 18px 0 5px;
+    overflow-y: auto;
+  }
+  .pit-workflow .pit-nav-group {
+    min-width: 0;
+    gap: 5px;
+  }
+  .pit-workflow .pit-nav-group h2 {
+    padding: 0 6px;
+  }
+  .pit-workflow .pit-nav button {
+    min-height: 44px;
+    width: 100%;
+    padding: 9px 8px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .pit-workflow .dashboard-sidebar-bottom {
+    display: none;
+    flex: none;
+    margin: 0;
+    padding: 12px 0 4px;
+  }
+  .pit-workflow
+    .dashboard-sidebar:has(.pit-nav.is-open)
+    .dashboard-sidebar-bottom {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #35323c;
+    margin-top: 10px;
+  }
+  .pit-workflow .dashboard-sidebar-bottom :is(a, button) {
+    min-height: 44px;
+    flex: 1 1 130px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #17151a;
+    border: 1px solid #35323c;
+  }
+  .pit-workflow .dashboard-main {
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  .pit-workflow .dashboard-topbar {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: 42px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .pit-workflow .pit-breadcrumb {
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 0;
+  }
+  .pit-workflow .dashboard-account {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pit-workflow .dashboard-content {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 24px 14px max(30px, env(safe-area-inset-bottom));
+  }
+  .pit-workflow .pit-page-heading {
+    margin-bottom: 24px;
+    gap: 14px;
+  }
+  .pit-workflow .pit-page-heading h1 {
+    font-size: clamp(28px, 5.6vw, 44px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 84px;
+  }
+  .pit-workflow .pit-page-heading p {
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .pit-workflow .pit-page-actions {
+    width: 100%;
+  }
+  .pit-workflow .pit-page-actions button {
+    min-height: 44px;
+    flex: 1 1 135px;
+    white-space: normal;
+  }
+  .pit-workflow
+    :is(
+      .cc,
+      .rc-center,
+      .rc-body,
+      .rd-debrief,
+      .eng-center,
+      .eng-body,
+      .perf-center,
+      .race-strategy,
+      .tcs-analysis,
+      .tcs-trace-lab,
+      .tcs-calendar-private,
+      .team-directory,
+      .tcs-personal-setups
+    ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .pit-workflow
+    :is(
+      .rc-panel,
+      .eng-panel,
+      .perf-panel,
+      .strategy-panel,
+      .setup-panel,
+      .tcs-workspace-panel,
+      .tcs-analysis,
+      .tcs-trace-lab,
+      .team-directory-panel
+    ) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .pit-workflow
+    :is(
+      .eng-scroll,
+      .rd-scroll,
+      .perf-table-wrap,
+      .strategy-table-scroll,
+      .tcs-analysis-table-wrap,
+      .tcs-stint-scroll
+    ) {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #76668a #1b1920;
+  }
+  .pit-workflow
+    :is(
+      .rc-tabs,
+      .rc-actions,
+      .rd-links,
+      .eng-actions,
+      .setup-actions,
+      .strategy-card-actions,
+      .tcs-workspace-tabs,
+      .tcs-workspace-actions,
+      .perf-toolbar,
+      .sa-buttons,
+      .sc-actions
+    ) {
+    flex-wrap: wrap;
+  }
+  .pit-workflow
+    :is(
+      .rc-tabs,
+      .rc-actions,
+      .rd-links,
+      .eng-actions,
+      .setup-actions,
+      .strategy-card-actions,
+      .tcs-workspace-tabs,
+      .tcs-workspace-actions,
+      .sa-buttons,
+      .sc-actions
+    )
+    button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .pit-workflow
+    .tcs-stint-map
+    :is(.tcs-stint-zoom, .tcs-stint-nav)
+    :is(button, select) {
+    min-height: 44px;
+  }
+  .pit-workflow .tcs-stint-map .tcs-stint-block {
+    min-height: 0;
+  }
+  .pit-workflow .rc-center .rc-tabs button[aria-pressed="true"]:hover {
+    color: #121016;
+    background: #dcd0ff;
+    border-color: #dcd0ff;
+  }
+}
+
+@media (max-width: 600px) {
+  .pit-workflow .dashboard-content {
+    padding-inline: 12px;
+  }
+  .pit-workflow
+    :is(
+      .rc-panel,
+      .eng-panel,
+      .perf-panel,
+      .strategy-panel,
+      .setup-panel,
+      .tcs-workspace-panel,
+      .team-directory-panel
+    ) {
+    padding: 15px;
+  }
+  .pit-workflow
+    :is(
+      .cc-summary,
+      .cc-metric-grid,
+      .rr-coverage,
+      .rc-metrics,
+      .eng-metrics,
+      .perf-metrics,
+      .tcs-stint-metrics,
+      .team-directory-stats
+    ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pit-workflow
+    :is(
+      .cc-summary-tile,
+      .cc-metric,
+      .rc-metrics article,
+      .eng-metrics article,
+      .perf-metric,
+      .team-directory-stats > div
+    ) {
+    padding: 12px;
+  }
+  .pit-workflow
+    :is(
+      .cc-summary-tile,
+      .cc-metric,
+      .rc-metrics article,
+      .eng-metrics article,
+      .perf-metric
+    )
+    strong {
+    font-size: clamp(21px, 5.7vw, 30px);
+    overflow-wrap: anywhere;
+  }
+  .pit-workflow .cc-hero {
+    padding: 18px;
+  }
+  .pit-workflow .cc-hero h2 {
+    font-size: clamp(27px, 7vw, 38px);
+  }
+  .pit-workflow .cc-actions button {
+    flex: 1 1 130px;
+    min-height: 44px;
+  }
+  .pit-workflow
+    :is(
+      .rr-head,
+      .rc-split,
+      .rc-fields,
+      .eng-filters,
+      .eng-projections,
+      .perf-filters,
+      .sc-filters,
+      .sc-pair,
+      .sa-whatif,
+      .strategy-grid,
+      .strategy-start-inputs,
+      .tcs-setup-form,
+      .tcs-stint-details,
+      .team-directory-filters,
+      .team-onboarding-grid
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pit-workflow .tcs-workspace-tabs button {
+    flex: 1 1 100px;
+    padding-inline: 10px;
+  }
+  .pit-workflow .rc-header > label {
+    flex: 1 1 100%;
+  }
+  .pit-workflow .rc-header .rc-tabs {
+    width: 100%;
+  }
+  .pit-workflow .rc-header .rc-tabs button {
+    flex: 1;
+  }
+  .pit-workflow .rc-toolbar {
+    padding: 14px;
+  }
+  .pit-workflow .tcs-stint-grid {
+    --lane-label: 96px;
+  }
+  .pit-workflow .tcs-stint-row-label {
+    padding-inline: 6px;
+  }
+  .pit-workflow .tcs-stint-scroll {
+    touch-action: pan-x pan-y;
+  }
+  .pit-workflow .tcs-trace-controls :is(button, select) {
+    min-height: 44px;
+  }
+  .pit-workflow .tcs-trace-controls input[type="range"] {
+    flex: 1 1 65%;
+  }
+  /* 16px inputs prevent Safari automatically zooming into forms. */
+  .pit-workflow
+    :is(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  .pit-workflow input[type="file"] {
+    width: 100%;
+    min-width: 0;
+  }
+  .pit-workflow .team-directory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 350px) {
+  .pit-workflow .pit-nav.is-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pit-workflow .dashboard-content {
+    padding-inline: 10px;
+  }
+  .pit-workflow .cc-hero {
+    padding: 14px;
+  }
+}
+
+/* Public page: larger tap targets without altering the cinematic scroll geometry. */
+@media (max-width: 780px) {
+  .tcs-nav-shell .navbar {
+    gap: 0 10px;
+    padding-inline: 10px;
+  }
+  .tcs-nav-shell .tcs-nav-menu {
+    width: 44px;
+    height: 44px;
+  }
+  .tcs-nav-shell .driver-login {
+    min-height: 44px;
+  }
+  .tcs-nav-shell .navbar-links a {
+    min-height: 44px;
+  }
+  .drivers .tcs-team-roster,
+  .race-results .history-timeline {
+    overscroll-behavior-x: contain;
+  }
+  .tcs-journey .tcs-journey-skip {
+    min-height: 44px;
+  }
+  .tcs-garage-dialog .tcs-garage-close,
+  .tcs-garage-dialog .tcs-garage-gallery-nav button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 350px) {
+  .tcs-nav-shell {
+    padding-inline: 8px;
+  }
+  .tcs-nav-shell .navbar-logo img {
+    width: 86px;
+  }
+  .tcs-nav-shell .driver-login {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+}
+@media (max-width: 900px) {
+  .pit-workflow .pit-nav.is-open {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 0;
+  }
+
+  .pit-workflow .pit-nav-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .pit-workflow .pit-nav-group h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 3px;
+  }
+
+  .pit-workflow .pit-nav-group button {
+    background: #19181d;
+    border: 1px solid #302d37;
+    font-size: 12px;
+    min-height: 44px;
+    padding: 10px;
+  }
+
+  .pit-workflow .pit-nav-group button:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  .pit-workflow .pit-nav-group button.active {
+    background: #292237;
+    border-left: 3px solid #b49aff;
+  }
+}
